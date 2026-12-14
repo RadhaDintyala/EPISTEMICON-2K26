@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-serif-primary: "Times New Roman", Times, Georgia, serif;
+    --color-brand-primary: #1d4ed8;
+    --color-brand-deep: #1e3a8a;
+    --color-brand-soft: #eff6ff;
+    --color-surface: #ffffff;
+    --color-surface-subtle: #f8fafc;
+    --color-border-hairline: #e2e8f0;
+    --color-text-primary: #0f172a;
+    --color-text-secondary: #475569;
+  }
+
+  html {
+    font-family: var(--font-serif-primary);
+    scroll-behavior: smooth;
+    color: var(--color-text-primary);
+    background-color: var(--color-surface);
+  }
+
+  body {
+    font-family: var(--font-serif-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+/* Subtle architectural grid motif without image assets */
+.bg-editorial-grid {
+  background-image:
+    linear-gradient(to right, rgba(30, 58, 138, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 58, 138, 0.045) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.bg-blue-wash {
+  background: radial-gradient(
+    ellipse 80% 55% at 50% -10%,
+    rgba(219, 234, 254, 0.72) 0%,
+    rgba(239, 246, 255, 0.35) 45%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Reduced motion compliance */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

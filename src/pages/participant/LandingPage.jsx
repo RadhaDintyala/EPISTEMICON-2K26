@@ -1,0 +1,430 @@
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { motion } from 'motion/react';
+import {
+  ArrowRight,
+  Clock,
+  CheckCircle2,
+  ShieldCheck,
+  KeyRound,
+  FileText,
+  Layers,
+  Award,
+} from 'lucide-react';
+import { Navbar } from '../../components/Navbar.jsx';
+import { Footer } from '../../components/Footer.jsx';
+import {
+  EASE_OUT_EXPO,
+  FadeInSection,
+  PageTransition,
+  StaggerContainer,
+  StaggerItem,
+} from '../../components/MotionPrimitives.jsx';
+import { eventApi } from '../../services/api.js';
+import { useAuth } from '../../context/AuthContext.jsx';
+
+const LEVEL_DETAILS = [
+  {
+    number: '01',
+    name: 'Level 1 — The Detector',
+    duration: '8 Minutes',
+    questions: '10 Questions',
+    marks: '10 Marks',
+    summary:
+      'Rapidly classify ten concise text snippets, editorial sentences, and real-world captions as either AI-generated or human-written inside a distraction-free interface.',
+    focus: 'Linguistic cadence · Lexical specificity · Rhetorical uniformity',
+  },
+  {
+    number: '02',
+    name: 'Level 2 — The Analyst',
+    duration: '12 Minutes',
+    questions: '6 Text Cases',
+    marks: '30 Marks',
+    summary:
+      'Examine multi-sentence paragraphs and conversational transcripts to distinguish Human, AI, and Hybrid authorship while selecting verifiable textual evidence.',
+    focus: 'Hybrid boundary detection · Evidence selection · Structural analysis',
+  },
+  {
+    number: '03',
+    name: 'Level 3 — The Prompt Architect',
+    duration: '25 Minutes',
+    questions: '3 Engineering Challenges',
+    marks: '30 Marks',
+    summary:
+      'Construct a constraint-bound prompt, architect a complete ten-component AI agent specification, and refactor a flawed production prompt under structured rubrics.',
+    focus: 'Prompt Builder · Agent Architect · Prompt Optimiser',
+  },
+];
+
+function formatEventStatusLabel(status) {
+  if (status === 'active') return 'Competition Active';
+  if (status === 'paused') return 'Competition Paused';
+  if (status === 'ended') return 'Competition Concluded';
+  return 'Scheduled — Awaiting Start';
+}
+
+export function LandingPage() {
+  const { participant } = useAuth();
+  const [eventInfo, setEventInfo] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    eventApi
+      .getStatus()
+      .then((data) => {
+        if (active) setEventInfo(data);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return (
+    <div className="flex min-h-screen flex-col bg-white text-slate-900">
+      <Navbar />
+
+      <main className="flex-1">
+        <PageTransition>
+          {/* Hero Section */}
+          <section className="relative overflow-hidden border-b border-slate-200 bg-editorial-grid">
+            <div className="bg-blue-wash">
+              <div className="mx-auto max-w-6xl px-6 py-20 lg:py-28">
+                <div className="grid grid-cols-1 items-stretch gap-12 lg:grid-cols-12">
+                  {/* Left Narrative Anchor */}
+                  <div className="flex flex-col justify-center lg:col-span-7">
+                    <motion.div
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.35, ease: EASE_OUT_EXPO }}
+                      className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-blue-800"
+                    >
+                      <span className="font-bold">Individual Technical Competition</span>
+                      <span aria-hidden="true">·</span>
+                      <span>Detect • Analyse • Create</span>
+                      {eventInfo && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span className="font-bold text-slate-700">
+                            {formatEventStatusLabel(eventInfo.status)}
+                          </span>
+                        </>
+                      )}
+                    </motion.div>
+
+                    <motion.h1
+                      initial={{ opacity: 0, y: 16 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.45, delay: 0.06, ease: EASE_OUT_EXPO }}
+                      className="mt-5 text-4xl font-bold leading-[1.12] tracking-tight text-slate-950 sm:text-5xl lg:text-[3.5rem]"
+                    >
+                      AI OR HUMAN?
+                    </motion.h1>
+
+                    <motion.p
+                      initial={{ opacity: 0, y: 14 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.45, delay: 0.12, ease: EASE_OUT_EXPO }}
+                      className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-700"
+                    >
+                      A structured, three-level assessment testing your ability to discern synthetic
+                      writing, dissect hybrid human-machine transcripts, and architect disciplined
+                      prompts and AI agent specifications within 45 timed minutes.
+                    </motion.p>
+
+                    <motion.div
+                      initial={{ opacity: 0, y: 14 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.45, delay: 0.18, ease: EASE_OUT_EXPO }}
+                      className="mt-9 flex flex-wrap items-center gap-5"
+                    >
+                      {participant ? (
+                        <Link
+                          to={
+                            participant.status === 'submitted'
+                              ? '/participant/completed'
+                              : '/participant/instructions'
+                          }
+                          className="inline-flex items-center gap-2.5 rounded-lg bg-blue-700 px-7 py-3.5 text-base font-bold text-white transition-all hover:bg-blue-800 active:scale-[0.98]"
+                        >
+                          <span>
+                            {participant.status === 'submitted'
+                              ? 'View Submission Receipt'
+                              : 'Resume Your Session'}
+                          </span>
+                          <ArrowRight className="h-4 w-4" />
+                        </Link>
+                      ) : (
+                        <Link
+                          to="/participant/register"
+                          className="inline-flex items-center gap-2.5 rounded-lg bg-blue-700 px-7 py-3.5 text-base font-bold text-white transition-all hover:bg-blue-800 active:scale-[0.98]"
+                        >
+                          <span>Register for Competition</span>
+                          <ArrowRight className="h-4 w-4" />
+                        </Link>
+                      )}
+
+                      <Link
+                        to="/participant/restore"
+                        className="inline-flex items-center gap-2 text-base font-bold text-blue-900 underline decoration-blue-300 underline-offset-4 transition-colors hover:text-blue-700 hover:decoration-blue-700"
+                      >
+                        <KeyRound className="h-4 w-4" />
+                        <span>Restore Existing Session</span>
+                      </Link>
+                    </motion.div>
+                  </div>
+
+                  {/* Right Architectural Schedule Panel (Pure CSS & Typography — Zero Images) */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 18 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.14, ease: EASE_OUT_EXPO }}
+                    className="lg:col-span-5"
+                  >
+                    <div className="flex h-full flex-col justify-between rounded-xl border border-blue-200/90 bg-white p-7 shadow-sm">
+                      <div>
+                        <p className="text-sm font-bold text-blue-800">Competition Blueprint</p>
+                        <h2 className="mt-2 text-2xl font-bold text-slate-950">
+                          Three Progressive Stages
+                        </h2>
+                        <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                          Each level is independently timed and enforced by the competition server.
+                          Complete levels sequentially with automatic draft saving.
+                        </p>
+                      </div>
+
+                      <div className="my-6 divide-y divide-slate-200 border-y border-slate-200">
+                        <div className="flex items-center justify-between py-3.5 text-sm">
+                          <span className="font-bold text-slate-900">Level 1 · The Detector</span>
+                          <span className="tabular-nums text-slate-600">8 min · 10 marks</span>
+                        </div>
+                        <div className="flex items-center justify-between py-3.5 text-sm">
+                          <span className="font-bold text-slate-900">Level 2 · The Analyst</span>
+                          <span className="tabular-nums text-slate-600">12 min · 30 marks</span>
+                        </div>
+                        <div className="flex items-center justify-between py-3.5 text-sm">
+                          <span className="font-bold text-slate-900">
+                            Level 3 · The Prompt Architect
+                          </span>
+                          <span className="tabular-nums text-slate-600">25 min · 30 marks</span>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-4 pt-1">
+                        <div>
+                          <p className="text-2xl font-bold tabular-nums text-blue-900">45</p>
+                          <p className="text-xs text-slate-600">Total Minutes</p>
+                        </div>
+                        <div>
+                          <p className="text-2xl font-bold tabular-nums text-blue-900">70</p>
+                          <p className="text-xs text-slate-600">Total Marks</p>
+                        </div>
+                        <div>
+                          <p className="text-2xl font-bold tabular-nums text-blue-900">19</p>
+                          <p className="text-xs text-slate-600">Tasks & Cases</p>
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Four-Column Specification Strip */}
+          <section className="border-b border-slate-200 bg-slate-50/70">
+            <div className="mx-auto grid max-w-6xl grid-cols-1 divide-y divide-slate-200 px-6 sm:grid-cols-2 sm:divide-y-0 sm:divide-x lg:grid-cols-4">
+              <div className="py-7 sm:pr-6">
+                <div className="flex items-center gap-2 text-blue-800">
+                  <Clock className="h-4 w-4 shrink-0" />
+                  <span className="text-sm font-bold">Server-Controlled Timing</span>
+                </div>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                  Every countdown and submission window is validated against the central event
+                  clock.
+                </p>
+              </div>
+              <div className="py-7 sm:px-6">
+                <div className="flex items-center gap-2 text-blue-800">
+                  <KeyRound className="h-4 w-4 shrink-0" />
+                  <span className="text-sm font-bold">Passwordless Session Key</span>
+                </div>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                  Register once without creating passwords. Receive a cryptographic key to restore
+                  progress securely.
+                </p>
+              </div>
+              <div className="py-7 sm:px-6">
+                <div className="flex items-center gap-2 text-blue-800">
+                  <ShieldCheck className="h-4 w-4 shrink-0" />
+                  <span className="text-sm font-bold">Transparent Proctoring</span>
+                </div>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                  Fullscreen enforcement, tab-switch monitoring, and clipboard restrictions preserve
+                  fair competition.
+                </p>
+              </div>
+              <div className="py-7 sm:pl-6">
+                <div className="flex items-center gap-2 text-blue-800">
+                  <Award className="h-4 w-4 shrink-0" />
+                  <span className="text-sm font-bold">Objective + Rubric Scoring</span>
+                </div>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                  Automated evaluation for Levels 1 & 2 combined with expert manual rubric review
+                  for Level 3.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          {/* Detailed Three-Level Curriculum */}
+          <section className="mx-auto max-w-6xl px-6 py-20">
+            <FadeInSection>
+              <div className="max-w-2xl">
+                <p className="text-sm font-bold text-blue-800">Competition Structure</p>
+                <h2 className="mt-2 text-3xl font-bold text-slate-950">
+                  Progressive Evaluation Across Three Disciplines
+                </h2>
+                <p className="mt-3 text-base leading-relaxed text-slate-600">
+                  Participants advance from instinctive detection to forensic textual evidence and
+                  finally to applied prompt and agent engineering.
+                </p>
+              </div>
+            </FadeInSection>
+
+            <StaggerContainer className="mt-12 space-y-6">
+              {LEVEL_DETAILS.map((lvl) => (
+                <StaggerItem key={lvl.number}>
+                  <div className="grid grid-cols-1 gap-6 rounded-xl border border-slate-200 bg-white p-7 transition-all duration-200 hover:border-blue-300 hover:bg-blue-50/20 lg:grid-cols-12">
+                    <div className="lg:col-span-4">
+                      <p className="text-sm font-bold tabular-nums text-blue-800">
+                        Stage {lvl.number}
+                      </p>
+                      <h3 className="mt-1.5 text-2xl font-bold text-slate-950">{lvl.name}</h3>
+                      <p className="mt-3 text-sm tabular-nums text-slate-600">
+                        {lvl.duration} · {lvl.questions} · {lvl.marks}
+                      </p>
+                    </div>
+                    <div className="flex flex-col justify-between lg:col-span-8 lg:border-l lg:border-slate-200 lg:pl-8">
+                      <p className="text-base leading-relaxed text-slate-700">{lvl.summary}</p>
+                      <p className="mt-4 text-sm text-slate-500">{lvl.focus}</p>
+                    </div>
+                  </div>
+                </StaggerItem>
+              ))}
+            </StaggerContainer>
+          </section>
+
+          {/* Level 3 Challenge Spotlight */}
+          <section className="border-y border-slate-200 bg-blue-50/40 py-20">
+            <div className="mx-auto max-w-6xl px-6">
+              <FadeInSection>
+                <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+                  <div className="lg:col-span-5">
+                    <p className="text-sm font-bold text-blue-800">Capstone Stage</p>
+                    <h2 className="mt-2 text-3xl font-bold text-slate-950">
+                      Inside Level 3: The Prompt Architect
+                    </h2>
+                    <p className="mt-4 text-base leading-relaxed text-slate-700">
+                      The final 25 minutes evaluate practical AI engineering craftsmanship across
+                      three structured challenges, scored manually by competition judges against
+                      published rubrics.
+                    </p>
+                    <div className="mt-8">
+                      <Link
+                        to="/participant/instructions"
+                        className="inline-flex items-center gap-2 text-sm font-bold text-blue-800 underline decoration-blue-300 underline-offset-4 hover:text-blue-950"
+                      >
+                        <span>Review full competition rules</span>
+                        <ArrowRight className="h-4 w-4" />
+                      </Link>
+                    </div>
+                  </div>
+
+                  <div className="divide-y divide-blue-200/70 rounded-xl border border-blue-200/80 bg-white lg:col-span-7">
+                    <div className="p-6">
+                      <div className="flex items-center justify-between gap-4">
+                        <h3 className="flex items-center gap-2 text-lg font-bold text-slate-950">
+                          <FileText className="h-4 w-4 text-blue-700" />
+                          <span>Challenge 1 · Prompt Builder</span>
+                        </h3>
+                        <span className="text-sm font-bold tabular-nums text-blue-800">
+                          10 Marks
+                        </span>
+                      </div>
+                      <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                        Draft a complete production prompt tailored to a real-world scenario,
+                        satisfying exact output schema, guardrail, and edge-case constraints.
+                      </p>
+                    </div>
+
+                    <div className="p-6">
+                      <div className="flex items-center justify-between gap-4">
+                        <h3 className="flex items-center gap-2 text-lg font-bold text-slate-950">
+                          <Layers className="h-4 w-4 text-blue-700" />
+                          <span>Challenge 2 · Agent Architect</span>
+                        </h3>
+                        <span className="text-sm font-bold tabular-nums text-blue-800">
+                          10 Marks
+                        </span>
+                      </div>
+                      <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                        Specify a 10-part AI agent blueprint covering Role, Scenario, Objective,
+                        Instructions, Constraints, Tools, Workflow, Model Name, Temperature Setting,
+                        and Technical Justification.
+                      </p>
+                    </div>
+
+                    <div className="p-6">
+                      <div className="flex items-center justify-between gap-4">
+                        <h3 className="flex items-center gap-2 text-lg font-bold text-slate-950">
+                          <CheckCircle2 className="h-4 w-4 text-blue-700" />
+                          <span>Challenge 3 · Prompt Optimiser</span>
+                        </h3>
+                        <span className="text-sm font-bold tabular-nums text-blue-800">
+                          10 Marks
+                        </span>
+                      </div>
+                      <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                        Diagnose operational weaknesses in an ambiguous prompt and rewrite it into a
+                        structured, safe, high-reliability specification.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </FadeInSection>
+            </div>
+          </section>
+
+          {/* Bottom Call to Action */}
+          <section className="mx-auto max-w-6xl px-6 py-20">
+            <FadeInSection>
+              <div className="flex flex-col items-start justify-between gap-8 rounded-xl border border-slate-200 bg-white p-8 sm:p-10 md:flex-row md:items-center">
+                <div className="max-w-xl">
+                  <h2 className="text-2xl font-bold text-slate-950 sm:text-3xl">
+                    Ready to enter AI OR HUMAN?
+                  </h2>
+                  <p className="mt-2 text-base text-slate-600">
+                    Registration takes under one minute. No password required—your unique
+                    Participant ID and secure session key are generated immediately.
+                  </p>
+                </div>
+                <div className="flex shrink-0 flex-wrap items-center gap-4">
+                  <Link
+                    to="/participant/register"
+                    className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-6 py-3 text-base font-bold text-white transition-all hover:bg-blue-800 active:scale-[0.98]"
+                  >
+                    <span>Begin Registration</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+              </div>
+            </FadeInSection>
+          </section>
+        </PageTransition>
+      </main>
+
+      <Footer />
+    </div>
+  );
+}

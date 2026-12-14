@@ -1,0 +1,6 @@
+{
+  "name": "AI OR HUMAN? – Detect • Analyse • Create",
+  "description": "A three-level technical competition and event management platform where participants detect AI text, analyse hybrid conversations, and architect prompts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
