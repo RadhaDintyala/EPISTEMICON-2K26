@@ -26,7 +26,7 @@ export function createApiApp() {
   // Strict CORS: never use wildcard '*' on authenticated endpoints
   const configuredOrigins = (process.env.CORS_ORIGIN || '')
     .split(',')
-    .map((s) => s.trim())
+    .map((s) => s.trim().replace(/\/+$/, ''))
     .filter(Boolean);
 
   app.use(
@@ -37,14 +37,18 @@ export function createApiApp() {
           // Allow same-origin or local preview origin dynamically
           return callback(null, true);
         }
-        if (configuredOrigins.includes(origin)) {
+        const normalizedOrigin = origin.replace(/\/+$/, '');
+        if (configuredOrigins.includes(normalizedOrigin)) {
           return callback(null, true);
         }
-        return callback(new Error('Origin not allowed by CORS policy.'));
+        const err = new Error('Origin not allowed by CORS policy.');
+        err.statusCode = 403;
+        return callback(err);
       },
       credentials: false,
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'Authorization'],
+      exposedHeaders: ['Content-Disposition'],
     })
   );
 

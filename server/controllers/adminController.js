@@ -12,8 +12,9 @@ import { buildLeaderboardRows } from './eventController.js';
 export async function getAdminSetupStatus(_req, res, next) {
   try {
     const adminCount = await store.countAdmins();
+    const envPassword = process.env.ADMIN_PASSWORD?.trim() || '';
     const envConfigured = Boolean(
-      process.env.ADMIN_EMAIL?.trim() && process.env.ADMIN_PASSWORD?.trim()
+      process.env.ADMIN_EMAIL?.trim() && envPassword.length >= 8
     );
     return res.json({
       success: true,
@@ -30,8 +31,9 @@ export async function getAdminSetupStatus(_req, res, next) {
 export async function bootstrapAdmin(req, res, next) {
   try {
     const adminCount = await store.countAdmins();
+    const envPassword = process.env.ADMIN_PASSWORD?.trim() || '';
     const envConfigured = Boolean(
-      process.env.ADMIN_EMAIL?.trim() && process.env.ADMIN_PASSWORD?.trim()
+      process.env.ADMIN_EMAIL?.trim() && envPassword.length >= 8
     );
     if (adminCount > 0 || envConfigured) {
       return res.status(403).json({
