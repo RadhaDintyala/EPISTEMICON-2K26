@@ -34,6 +34,8 @@ const participantSchema = new mongoose.Schema(
     registeredAt: { type: Date, default: Date.now },
     startedAt: { type: Date, default: null },
     submittedAt: { type: Date, default: null },
+    terminatedForViolation: { type: Boolean, default: false },
+    terminationReason: { type: String, default: '' },
   },
   { timestamps: true }
 );

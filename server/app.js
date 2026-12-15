@@ -25,8 +25,9 @@ export function createApiApp() {
 
   // Strict CORS: never use wildcard '*' on authenticated endpoints
   const configuredOrigins = (process.env.CORS_ORIGIN || '')
+    .replace(/^CORS_ORIGIN\s*=\s*/i, '')
     .split(',')
-    .map((s) => s.trim().replace(/\/+$/, ''))
+    .map((s) => s.trim().replace(/^['"]|['"]$/g, '').replace(/\/+$/, ''))
     .filter(Boolean);
 
   app.use(
@@ -41,6 +42,7 @@ export function createApiApp() {
         if (configuredOrigins.includes(normalizedOrigin)) {
           return callback(null, true);
         }
+        console.warn(`[CORS] Blocked origin "${origin}". Allowed: ${configuredOrigins.join(', ')}`);
         const err = new Error('Origin not allowed by CORS policy.');
         err.statusCode = 403;
         return callback(err);

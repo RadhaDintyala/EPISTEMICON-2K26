@@ -1,5 +1,6 @@
 import { store } from '../config/store.js';
 import { computeLevelTiming, sanitizeString } from '../utils/security.js';
+import { ALLOWED_VIOLATION_TYPES } from './violationController.js';
 
 function sanitizeAnswerItem(raw) {
   if (!raw || typeof raw !== 'object') return null;
@@ -276,6 +277,133 @@ export async function submitLevel(req, res, next) {
         submittedAt: submitted.submittedAt,
         allCompleted,
         nextLevel: allCompleted ? null : nextLevel,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function terminateSessionOnViolation(req, res, next) {
+  try {
+    const participant = req.participant;
+    const level = [1, 2, 3].includes(Number(req.body?.level))
+      ? Number(req.body.level)
+      : Number(participant.currentLevel) || 1;
+    const violationType = ALLOWED_VIOLATION_TYPES.includes(req.body?.violationType)
+      ? req.body.violationType
+      : 'fullscreen_exit';
+    const details = sanitizeString(
+      req.body?.details || 'Second proctoring exit/focus violation triggered automatic session termination.',
+      400
+    );
+    const reason = sanitizeString(
+      req.body?.reason || 'Cheating detected: repeated fullscreen exit, tab switch, or window minimisation.',
+      240
+    );
+    const now = new Date().toISOString();
+
+    await store.createViolation({
+      participantId: participant.participantId,
+      type: violationType,
+      level,
+      details,
+      timestamp: now,
+    });
+
+    const existing = await store.findSubmission(participant.participantId, level);
+    if (!existing || existing.status !== 'submitted') {
+      const rawAnswers = Array.isArray(req.body?.answers)
+        ? req.body.answers
+        : existing?.answers || [];
+      const answers = rawAnswers.map(sanitizeAnswerItem).filter(Boolean);
+      const questions = await store.listQuestions({ level, isActive: true });
+
+      let submissionPayload;
+      if (level === 1 || level === 2) {
+        const graded = autoEvaluateObjectiveLevel(questions, answers);
+        submissionPayload = {
+          answers,
+          status: 'submitted',
+          evaluationStatus: 'auto_evaluated',
+          objectiveScore: graded.objectiveScore,
+          manualScore: 0,
+          totalScore: graded.objectiveScore,
+          maxScore: graded.maxScore,
+          questionEvaluations: graded.questionEvaluations,
+          submittedAt: now,
+          isLateSubmission: false,
+        };
+      } else {
+        const maxScore = questions.reduce((acc, q) => acc + Number(q.marks || 0), 0);
+        const questionEvaluations = questions.map((q) => ({
+          questionId: q.questionId,
+          autoScore: 0,
+          manualScore: 0,
+          maxMarks: Number(q.marks || 0),
+          rubricScores: (q.rubric || []).map((r) => ({
+            criterionId: r.id,
+            criterion: r.criterion,
+            score: 0,
+            maxMarks: Number(r.maxMarks || 0),
+          })),
+          feedback: '',
+        }));
+
+        submissionPayload = {
+          answers,
+          status: 'submitted',
+          evaluationStatus: 'pending',
+          objectiveScore: 0,
+          manualScore: 0,
+          totalScore: 0,
+          maxScore,
+          questionEvaluations,
+          submittedAt: now,
+          isLateSubmission: false,
+        };
+      }
+
+      await store.upsertSubmission(participant.participantId, level, submissionPayload);
+    }
+
+    const completedSet = new Set(participant.completedLevels || []);
+    completedSet.add(level);
+    const completedLevels = Array.from(completedSet).sort((a, b) => a - b);
+
+    const levelSessions = structuredClone(
+      participant.levelSessions || { level1: {}, level2: {}, level3: {} }
+    );
+    const key = `level${level}`;
+    levelSessions[key] = {
+      ...(levelSessions[key] || {}),
+      startedAt: levelSessions[key]?.startedAt || now,
+      submittedAt: levelSessions[key]?.submittedAt || now,
+    };
+
+    const updatedParticipant = await store.updateParticipant(participant.participantId, {
+      completedLevels,
+      currentLevel: level,
+      status: 'submitted',
+      submittedAt: participant.submittedAt || now,
+      terminatedForViolation: true,
+      terminationReason: reason,
+      levelSessions,
+    });
+
+    const allSubs = await store.listSubmissions({ participantId: participant.participantId });
+    const totalScoreSoFar = allSubs
+      .filter((s) => s.status === 'submitted')
+      .reduce((sum, s) => sum + Number(s.totalScore || 0), 0);
+
+    return res.json({
+      success: true,
+      message: 'Session ended due to repeated rule violation. Score up to this point has been saved.',
+      data: {
+        terminatedAt: now,
+        level,
+        totalScoreSoFar: Number(totalScoreSoFar.toFixed(2)),
+        participant: updatedParticipant,
       },
     });
   } catch (err) {

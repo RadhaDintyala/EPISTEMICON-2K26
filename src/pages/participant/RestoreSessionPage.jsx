@@ -10,7 +10,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 export function RestoreSessionPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { restoreParticipantSession } = useAuth();
+  const { restoreParticipantSession, clearParticipantSession } = useAuth();
 
   const [participantId, setParticipantId] = useState('');
   const [accessToken, setAccessToken] = useState('');
@@ -21,6 +21,24 @@ export function RestoreSessionPage() {
     const p = data?.participant;
     if (!p) {
       navigate('/participant/instructions', { replace: true });
+      return;
+    }
+    if (p.terminatedForViolation) {
+      clearParticipantSession();
+      navigate('/participant', {
+        replace: true,
+        state: {
+          cheatingTerminated: {
+            participantId: p.participantId,
+            fullName: p.fullName,
+            level: p.currentLevel,
+            reason:
+              p.terminationReason ||
+              'Cheating detected: repeated exit from fullscreen mode, tab switching, or window minimisation.',
+            terminatedAt: p.submittedAt,
+          },
+        },
+      });
       return;
     }
     if (p.status === 'submitted') {

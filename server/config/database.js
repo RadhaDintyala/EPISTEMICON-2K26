@@ -7,7 +7,14 @@ export function isMongoConnected() {
 }
 
 export async function connectDatabase() {
-  const uri = process.env.MONGODB_URI?.trim();
+  const rawUri = process.env.MONGODB_URI || '';
+  const uri = rawUri
+    .trim()
+    .replace(/^MONGODB_URI\s*=\s*/i, '')
+    .trim()
+    .replace(/^['"]|['"]$/g, '')
+    .trim();
+
   if (!uri) {
     mongoConnected = false;
     console.log(

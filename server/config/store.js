@@ -292,6 +292,8 @@ export const store = {
       registeredAt: now,
       startedAt: null,
       submittedAt: null,
+      terminatedForViolation: false,
+      terminationReason: '',
       createdAt: now,
       updatedAt: now,
     };

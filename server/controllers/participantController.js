@@ -1,4 +1,5 @@
 import { store } from '../config/store.js';
+import { countParticipantExitViolations } from './violationController.js';
 import {
   computeLevelTiming,
   generateAccessToken,
@@ -25,6 +26,9 @@ function publicParticipantView(p, event) {
     registeredAt: p.registeredAt,
     startedAt: p.startedAt,
     submittedAt: p.submittedAt,
+    terminatedForViolation: Boolean(p.terminatedForViolation),
+    terminationReason: p.terminationReason || '',
+    exitViolationCount: Number(p.exitViolationCount || 0),
     levelTimings: {
       level1: computeLevelTiming(event, p, 1),
       level2: computeLevelTiming(event, p, 2),
@@ -143,13 +147,16 @@ export async function restoreParticipantSession(req, res, next) {
     }
 
     const event = await store.getEvent();
-    const submissions = await store.listSubmissions({ participantId: participant.participantId });
+    const [submissions, exitViolationCount] = await Promise.all([
+      store.listSubmissions({ participantId: participant.participantId }),
+      countParticipantExitViolations(participant.participantId),
+    ]);
 
     return res.json({
       success: true,
       message: 'Session restored securely.',
       data: {
-        participant: publicParticipantView(participant, event),
+        participant: publicParticipantView({ ...participant, exitViolationCount }, event),
         event: {
           status: event?.status || 'not_started',
           leaderboardPublished: Boolean(event?.leaderboardPublished),
@@ -173,12 +180,15 @@ export async function getCurrentParticipant(req, res, next) {
   try {
     const participant = req.participant;
     const event = await store.getEvent();
-    const submissions = await store.listSubmissions({ participantId: participant.participantId });
+    const [submissions, exitViolationCount] = await Promise.all([
+      store.listSubmissions({ participantId: participant.participantId }),
+      countParticipantExitViolations(participant.participantId),
+    ]);
 
     return res.json({
       success: true,
       data: {
-        participant: publicParticipantView(participant, event),
+        participant: publicParticipantView({ ...participant, exitViolationCount }, event),
         event: {
           status: event?.status || 'not_started',
           leaderboardPublished: Boolean(event?.leaderboardPublished),
@@ -201,6 +211,15 @@ export async function getCurrentParticipant(req, res, next) {
 export async function startLevel(req, res, next) {
   try {
     const participant = req.participant;
+    if (participant.terminatedForViolation || participant.status === 'submitted') {
+      return res.status(403).json({
+        success: false,
+        message: participant.terminatedForViolation
+          ? 'Your session was terminated due to repeated proctoring rule violations.'
+          : 'Your competition session has already been submitted.',
+      });
+    }
+
     const level = Number(req.body?.level);
     if (![1, 2, 3].includes(level)) {
       return res.status(400).json({

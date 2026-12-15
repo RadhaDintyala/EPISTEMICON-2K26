@@ -1,7 +1,7 @@
 import { store } from '../config/store.js';
 import { sanitizeString } from '../utils/security.js';
 
-const ALLOWED_TYPES = [
+export const ALLOWED_VIOLATION_TYPES = [
   'tab_switch',
   'window_blur',
   'copy_attempt',
@@ -10,12 +10,19 @@ const ALLOWED_TYPES = [
   'fullscreen_exit',
 ];
 
+export const EXIT_VIOLATION_TYPES = ['fullscreen_exit', 'tab_switch', 'window_blur'];
+
+export async function countParticipantExitViolations(participantId) {
+  const list = await store.listViolations({ participantId });
+  return list.filter((v) => EXIT_VIOLATION_TYPES.includes(v.type)).length;
+}
+
 export async function logViolation(req, res, next) {
   try {
     const participant = req.participant;
     const { type, level, details } = req.body || {};
 
-    if (!ALLOWED_TYPES.includes(type)) {
+    if (!ALLOWED_VIOLATION_TYPES.includes(type)) {
       return res.status(400).json({
         success: false,
         message: 'Invalid proctoring violation type.',
@@ -30,12 +37,15 @@ export async function logViolation(req, res, next) {
       timestamp: new Date().toISOString(),
     });
 
+    const exitViolationCount = await countParticipantExitViolations(participant.participantId);
+
     return res.status(201).json({
       success: true,
       data: {
         id: record._id,
         type: record.type,
         timestamp: record.timestamp,
+        exitViolationCount,
       },
     });
   } catch (err) {
@@ -49,7 +59,7 @@ export async function listViolationsAdmin(req, res, next) {
     if (req.query.participantId) {
       filter.participantId = sanitizeString(String(req.query.participantId), 60);
     }
-    if (req.query.type && ALLOWED_TYPES.includes(String(req.query.type))) {
+    if (req.query.type && ALLOWED_VIOLATION_TYPES.includes(String(req.query.type))) {
       filter.type = String(req.query.type);
     }
 

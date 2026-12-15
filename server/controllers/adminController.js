@@ -264,6 +264,8 @@ export async function listParticipantsAdmin(req, res, next) {
         registeredAt: p.registeredAt,
         startedAt: p.startedAt,
         submittedAt: p.submittedAt,
+        terminatedForViolation: Boolean(p.terminatedForViolation),
+        terminationReason: p.terminationReason || '',
         level1Score: lb?.level1Score || 0,
         level2Score: lb?.level2Score || 0,
         level3Score: lb?.level3Score || 0,

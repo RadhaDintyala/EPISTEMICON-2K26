@@ -91,6 +91,7 @@ export function CompetitionPage() {
     setParticipant,
     participantSubmissions,
     refreshParticipant,
+    clearParticipantSession,
   } = useAuth();
 
   const [activeLevel, setActiveLevel] = useState(null);
@@ -105,29 +106,17 @@ export function CompetitionPage() {
   const [saveState, setSaveState] = useState('idle'); // idle | saving | saved | error
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [terminating, setTerminating] = useState(false);
   const [levelCompletedInfo, setLevelCompletedInfo] = useState(null);
   const [showRubric, setShowRubric] = useState(false);
 
   const answersRef = useRef({});
   const autoSubmitTriggeredRef = useRef(false);
+  const sessionEndingRef = useRef(false);
 
   useEffect(() => {
     answersRef.current = answersMap;
   }, [answersMap]);
-
-  const proctoringActive = Boolean(
-    participantToken &&
-      activeLevel &&
-      !loading &&
-      !levelCompletedInfo &&
-      eventStatus === 'active'
-  );
-
-  const { isFullscreen, enterFullscreen, warnings, dismissWarning, incidentCount } = useProctoring({
-    active: proctoringActive,
-    token: participantToken,
-    level: activeLevel || 1,
-  });
 
   const buildAnswersArray = useCallback((mapObj) => {
     return Object.entries(mapObj).map(([questionId, val]) => ({
@@ -135,6 +124,81 @@ export function CompetitionPage() {
       ...val,
     }));
   }, []);
+
+  const handleSecondExitViolation = useCallback(
+    async ({ type, details }) => {
+      if (sessionEndingRef.current || !participantToken || !activeLevel) return;
+      sessionEndingRef.current = true;
+      setTerminating(true);
+      setConfirmOpen(false);
+
+      const violationMeta = {
+        participantId: participant?.participantId,
+        fullName: participant?.fullName,
+        level: activeLevel,
+        violationType: type,
+        reason:
+          'Cheating detected: repeated exit from fullscreen mode, tab switching, or window minimisation.',
+      };
+
+      try {
+        const res = await participantApi.terminateOnViolation(participantToken, {
+          level: activeLevel,
+          answers: buildAnswersArray(answersRef.current),
+          violationType: type,
+          details,
+          reason: violationMeta.reason,
+        });
+        violationMeta.totalScoreSoFar = res?.data?.totalScoreSoFar;
+        violationMeta.terminatedAt = res?.data?.terminatedAt;
+      } catch {
+        // Still end the local session and redirect cleanly even if network call fails
+      } finally {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+        clearParticipantSession();
+        navigate('/participant', {
+          replace: true,
+          state: { cheatingTerminated: violationMeta },
+        });
+      }
+    },
+    [
+      participantToken,
+      activeLevel,
+      participant?.participantId,
+      participant?.fullName,
+      buildAnswersArray,
+      clearParticipantSession,
+      navigate,
+    ]
+  );
+
+  const proctoringActive = Boolean(
+    participantToken &&
+      activeLevel &&
+      !loading &&
+      !levelCompletedInfo &&
+      !submitting &&
+      !terminating &&
+      eventStatus === 'active'
+  );
+
+  const {
+    isFullscreen,
+    enterFullscreen,
+    warnings,
+    dismissWarning,
+    incidentCount,
+    exitViolationCount,
+  } = useProctoring({
+    active: proctoringActive,
+    token: participantToken,
+    level: activeLevel || 1,
+    initialExitViolations: participant?.exitViolationCount || 0,
+    onSecondExitViolation: handleSecondExitViolation,
+  });
 
   const loadLevel = useCallback(
     async (targetLevel) => {
@@ -193,6 +257,24 @@ export function CompetitionPage() {
   // Initial level bootstrap
   useEffect(() => {
     if (!participant || !participantToken) return;
+    if (participant.terminatedForViolation) {
+      clearParticipantSession();
+      navigate('/participant', {
+        replace: true,
+        state: {
+          cheatingTerminated: {
+            participantId: participant.participantId,
+            fullName: participant.fullName,
+            level: participant.currentLevel,
+            reason:
+              participant.terminationReason ||
+              'Cheating detected: repeated exit from fullscreen mode, tab switching, or window minimisation.',
+            terminatedAt: participant.submittedAt,
+          },
+        },
+      });
+      return;
+    }
     if (participant.status === 'submitted') {
       navigate('/participant/completed', { replace: true });
       return;
@@ -237,6 +319,7 @@ export function CompetitionPage() {
         await refreshParticipant();
 
         if (res.data.allCompleted) {
+          sessionEndingRef.current = true;
           if (document.fullscreenElement && document.exitFullscreen) {
             document.exitFullscreen().catch(() => {});
           }
@@ -509,15 +592,16 @@ export function CompetitionPage() {
         />
       </header>
 
-      {/* Fullscreen Enforcement Banner (shown if exited or browser blocked auto-fullscreen) */}
-      {!loading && !isFullscreen && eventStatus === 'active' && (
+      {/* Fullscreen Enforcement Banner (shown only before first violation warning is issued) */}
+      {!loading && !isFullscreen && eventStatus === 'active' && exitViolationCount === 0 && (
         <div className="border-b border-amber-300 bg-amber-50 px-5 py-3">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 text-sm text-amber-950">
             <div className="flex items-center gap-2.5">
               <Maximize2 className="h-4 w-4 shrink-0 text-amber-800" />
               <span>
                 <strong>Fullscreen Required:</strong> Please remain in fullscreen mode during the
-                active competition. Exits are recorded for administrator review.
+                active competition. Exiting fullscreen, switching tabs, or minimising will result in
+                one warning followed by automatic session termination.
               </span>
             </div>
             <button
@@ -531,7 +615,7 @@ export function CompetitionPage() {
         </div>
       )}
 
-      {/* Proctoring Warning Notifications */}
+      {/* Proctoring Warning Notifications (1-time warning on first exit/focus violation) */}
       <AnimatePresence>
         {warnings.length > 0 && (
           <div className="mx-auto mt-4 w-full max-w-6xl space-y-2 px-5">
@@ -541,20 +625,31 @@ export function CompetitionPage() {
                 initial={{ opacity: 0, y: -6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
-                className="flex items-start justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900"
               >
                 <div className="flex items-start gap-2.5">
                   <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-red-700" />
                   <span>{w.message}</span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => dismissWarning(w.id)}
-                  aria-label="Dismiss warning"
-                  className="text-red-700 hover:text-red-950"
-                >
-                  <X className="h-4 w-4" />
-                </button>
+                <div className="flex items-center gap-2">
+                  {w.isFinalWarning && !isFullscreen && (
+                    <button
+                      type="button"
+                      onClick={enterFullscreen}
+                      className="whitespace-nowrap rounded-md bg-red-700 px-3 py-1 text-xs font-bold text-white hover:bg-red-800"
+                    >
+                      Re-enter Fullscreen
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => dismissWarning(w.id)}
+                    aria-label="Dismiss warning"
+                    className="text-red-700 hover:text-red-950"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
               </motion.div>
             ))}
           </div>

@@ -19,8 +19,19 @@ async function startStandaloneServer() {
 
   const port = Number(process.env.PORT) || 5000;
 
-  app.listen(port, '0.0.0.0', () => {
+  const server = app.listen(port, '0.0.0.0', () => {
     console.log(`[AI OR HUMAN? API] Listening on port ${port}`);
+  });
+
+  server.on('error', (err) => {
+    if (err.code === 'EADDRINUSE') {
+      console.error(
+        `[Server Error] Port ${port} is already in use. Stop the existing server process or set a different PORT.`
+      );
+      process.exit(1);
+    }
+    console.error('[Server Error]', err);
+    process.exit(1);
   });
 }
 

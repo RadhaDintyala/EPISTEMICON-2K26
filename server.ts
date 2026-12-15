@@ -28,8 +28,19 @@ async function startUnifiedServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  const server = app.listen(PORT, '0.0.0.0', () => {
     console.log(`[AI OR HUMAN?] Full-stack server running at http://0.0.0.0:${PORT}`);
+  });
+
+  server.on('error', (err: NodeJS.ErrnoException) => {
+    if (err.code === 'EADDRINUSE') {
+      console.error(
+        `[Server Error] Port ${PORT} is already in use. Stop the existing server process or set a different PORT in .env.`
+      );
+      process.exit(1);
+    }
+    console.error('[Server Error]', err);
+    process.exit(1);
   });
 }
 

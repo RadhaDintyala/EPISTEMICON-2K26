@@ -1,15 +1,43 @@
 import axios from 'axios';
 
-function normalizeApiBaseUrl(rawValue) {
-  let cleaned = String(rawValue || '').trim().replace(/^['"]|['"]$/g, '').replace(/\/+$/, '');
-  if (!cleaned) return '';
+function resolveApiBaseUrl(rawValue) {
+  let cleaned = String(rawValue || '').trim();
+  cleaned = cleaned.replace(/^VITE_API_BASE_URL\s*=\s*/i, '').trim();
+  cleaned = cleaned.replace(/^['"]|['"]$/g, '').trim();
+  cleaned = cleaned.replace(/^(https?):\/+/i, '$1://');
+  cleaned = cleaned.replace(/\/+$/, '').replace(/\/api$/i, '');
+
+  if (!cleaned) {
+    return { baseUrl: '', configError: null };
+  }
+
   if (!/^https?:\/\//i.test(cleaned) && !cleaned.startsWith('/')) {
     cleaned = `https://${cleaned}`;
   }
-  return cleaned;
+
+  if (!cleaned.startsWith('/')) {
+    try {
+      const parsed = new URL(cleaned);
+      cleaned = parsed.origin + parsed.pathname.replace(/\/+$/, '');
+    } catch {
+      return {
+        baseUrl: '',
+        configError:
+          'API base URL is misconfigured. Set VITE_API_BASE_URL to your backend URL (e.g. https://your-api.onrender.com) and redeploy.',
+      };
+    }
+  }
+
+  return { baseUrl: cleaned, configError: null };
 }
 
-const API_BASE_URL = normalizeApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
+const { baseUrl: API_BASE_URL, configError: API_CONFIG_ERROR } = resolveApiBaseUrl(
+  import.meta.env.VITE_API_BASE_URL
+);
+
+if (API_CONFIG_ERROR) {
+  console.error('[API Configuration Error]', API_CONFIG_ERROR);
+}
 
 export const apiClient = axios.create({
   baseURL: `${API_BASE_URL}/api`,
@@ -19,13 +47,24 @@ export const apiClient = axios.create({
   },
 });
 
+apiClient.interceptors.request.use((config) => {
+  if (API_CONFIG_ERROR) {
+    return Promise.reject(new Error(API_CONFIG_ERROR));
+  }
+  return config;
+});
+
 export function extractErrorMessage(err, fallback = 'An unexpected error occurred. Please try again.') {
-  return (
+  const rawMessage =
     err?.response?.data?.message ||
     (err?.code === 'ECONNABORTED' ? 'Request timed out. Please check your connection.' : null) ||
-    err?.message ||
-    fallback
-  );
+    err?.message;
+
+  if (typeof rawMessage === 'string' && /failed to construct 'url'|invalid url/i.test(rawMessage)) {
+    return 'API base URL is misconfigured. Set VITE_API_BASE_URL to your backend URL and redeploy.';
+  }
+
+  return rawMessage || fallback;
 }
 
 // ---------------- EVENT API ----------------
@@ -73,6 +112,12 @@ export const participantApi = {
         { level, answers, autoSubmitted },
         { headers: { Authorization: `Bearer ${token}` } }
       )
+      .then((r) => r.data),
+  terminateOnViolation: (token, payload) =>
+    apiClient
+      .post('/submissions/terminate-violation', payload, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
       .then((r) => r.data),
   getMySubmissions: (token) =>
     apiClient

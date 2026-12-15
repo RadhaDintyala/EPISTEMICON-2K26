@@ -142,7 +142,12 @@ export function AdminParticipantsTab() {
                     </p>
                   </td>
                   <td className="px-5 py-3.5 capitalize text-slate-700">
-                    {p.status.replace('_', ' ')}
+                    <span>{p.status.replace('_', ' ')}</span>
+                    {p.terminatedForViolation && (
+                      <span className="ml-2 inline-block rounded bg-red-100 px-1.5 py-0.5 text-[11px] font-bold normal-case text-red-800">
+                        Terminated
+                      </span>
+                    )}
                   </td>
                   <td className="px-5 py-3.5 text-right font-bold tabular-nums text-slate-950">
                     {p.totalScore} / 70

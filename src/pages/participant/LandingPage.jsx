@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import {
   ArrowRight,
   Clock,
   CheckCircle2,
+  ShieldAlert,
   ShieldCheck,
   KeyRound,
   FileText,
@@ -14,6 +15,7 @@ import {
 import { Navbar } from '../../components/Navbar.jsx';
 import { Footer } from '../../components/Footer.jsx';
 import {
+  AnimatedModal,
   EASE_OUT_EXPO,
   FadeInSection,
   PageTransition,
@@ -64,8 +66,18 @@ function formatEventStatusLabel(status) {
 }
 
 export function LandingPage() {
+  const location = useLocation();
+  const navigate = useNavigate();
   const { participant } = useAuth();
   const [eventInfo, setEventInfo] = useState(null);
+  const [cheatingNotice, setCheatingNotice] = useState(() => location.state?.cheatingTerminated || null);
+
+  useEffect(() => {
+    if (location.state?.cheatingTerminated) {
+      setCheatingNotice(location.state.cheatingTerminated);
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [location.state, location.pathname, navigate]);
 
   useEffect(() => {
     let active = true;
@@ -425,6 +437,62 @@ export function LandingPage() {
       </main>
 
       <Footer />
+
+      {/* Cheating Detected / Session Ended Popup */}
+      <AnimatedModal
+        open={Boolean(cheatingNotice)}
+        onClose={() => setCheatingNotice(null)}
+        title="Cheating Detected — Session Ended"
+      >
+        <div className="space-y-4 text-sm text-slate-700">
+          <div className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-red-900">
+            <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-red-700" />
+            <div>
+              <p className="font-bold">Your competition session has been terminated.</p>
+              <p className="mt-1 leading-relaxed">
+                {cheatingNotice?.reason ||
+                  'Repeated exit from fullscreen mode, tab switching, or window minimisation was detected after your final warning.'}
+              </p>
+            </div>
+          </div>
+
+          <p className="leading-relaxed text-slate-600">
+            In accordance with competition rules, your session has ended and only your responses and
+            score recorded up to the moment before the second rule violation have been saved.
+          </p>
+
+          {(cheatingNotice?.participantId || cheatingNotice?.totalScoreSoFar !== undefined) && (
+            <div className="grid grid-cols-1 gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3.5 sm:grid-cols-2">
+              {cheatingNotice?.participantId && (
+                <div>
+                  <p className="text-xs text-slate-500">Participant ID</p>
+                  <p className="font-bold tabular-nums text-slate-900">
+                    {cheatingNotice.participantId}
+                  </p>
+                </div>
+              )}
+              {cheatingNotice?.totalScoreSoFar !== undefined && (
+                <div>
+                  <p className="text-xs text-slate-500">Score Recorded Before Violation</p>
+                  <p className="font-bold tabular-nums text-slate-900">
+                    {cheatingNotice.totalScoreSoFar}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="flex justify-end border-t border-slate-200 pt-4">
+            <button
+              type="button"
+              onClick={() => setCheatingNotice(null)}
+              className="rounded-lg bg-red-700 px-5 py-2 font-bold text-white transition-colors hover:bg-red-800"
+            >
+              Acknowledge
+            </button>
+          </div>
+        </div>
+      </AnimatedModal>
     </div>
   );
 }
