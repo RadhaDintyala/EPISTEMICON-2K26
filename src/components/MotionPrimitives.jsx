@@ -108,14 +108,14 @@ export function AnimatedModal({ open, onClose, title, children, maxWidth = 'max-
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
             onClick={onClose}
-            className="fixed inset-0 bg-slate-900/45 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-slate-950/45"
           />
           <motion.div
             initial={{ opacity: 0, scale: 0.97, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 6 }}
             transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
-            className={`relative z-10 w-full ${maxWidth} max-h-[90vh] overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 shadow-xl`}
+            className={`relative z-10 w-full ${maxWidth} max-h-[90vh] overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.12)]`}
           >
             {title && (
               <div className="mb-4 flex items-center justify-between border-b border-slate-200 pb-3">

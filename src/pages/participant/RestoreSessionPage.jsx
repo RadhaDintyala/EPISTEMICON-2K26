@@ -148,7 +148,7 @@ export function RestoreSessionPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-700 px-6 py-3 text-base font-bold text-white transition-all hover:bg-blue-800 active:scale-[0.98] disabled:opacity-60"
+                className="btn-primary-clean inline-flex w-full items-center justify-center gap-2 rounded-lg px-6 py-3 text-base font-bold text-white transition-all active:scale-[0.98] disabled:opacity-60"
               >
                 {loading ? (
                   <>

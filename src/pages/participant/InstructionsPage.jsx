@@ -310,7 +310,7 @@ export function InstructionsPage() {
                       type="button"
                       disabled={!canStart || starting}
                       onClick={handleLaunchCompetition}
-                      className="inline-flex items-center gap-2.5 rounded-lg bg-blue-700 px-7 py-3 text-base font-bold text-white transition-all hover:bg-blue-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="btn-primary-clean inline-flex items-center gap-2.5 rounded-lg px-7 py-3 text-base font-bold text-white transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {starting ? (
                         <>

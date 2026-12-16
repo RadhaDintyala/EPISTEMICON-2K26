@@ -209,7 +209,7 @@ export function AdminLoginPage() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-700 px-5 py-3 text-base font-bold text-white transition-all hover:bg-blue-800 active:scale-[0.98] disabled:opacity-60"
+                    className="btn-primary-clean mt-2 inline-flex w-full items-center justify-center gap-2 rounded-lg px-5 py-3 text-base font-bold text-white transition-all active:scale-[0.98] disabled:opacity-60"
                   >
                     {submitting ? (
                       <>

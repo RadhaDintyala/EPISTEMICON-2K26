@@ -239,7 +239,7 @@ export function RegisterPage() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-6 py-2.5 text-base font-bold text-white transition-all hover:bg-blue-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="btn-primary-clean inline-flex items-center gap-2 rounded-lg px-6 py-2.5 text-base font-bold text-white transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {submitting ? (
                       <>

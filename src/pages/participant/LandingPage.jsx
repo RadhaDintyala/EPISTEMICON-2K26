@@ -65,6 +65,13 @@ function formatEventStatusLabel(status) {
   return 'Scheduled — Awaiting Start';
 }
 
+function getStatusDotClass(status) {
+  if (status === 'active') return 'bg-emerald-600 shadow-[0_0_0_3px_rgba(5,150,105,0.16)]';
+  if (status === 'paused') return 'bg-amber-500 shadow-[0_0_0_3px_rgba(245,158,11,0.18)]';
+  if (status === 'ended') return 'bg-red-600 shadow-[0_0_0_3px_rgba(220,38,38,0.16)]';
+  return 'bg-slate-400';
+}
+
 export function LandingPage() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -100,8 +107,7 @@ export function LandingPage() {
         <PageTransition>
           {/* Hero Section */}
           <section className="relative overflow-hidden border-b border-slate-200 bg-editorial-grid">
-            <div className="bg-blue-wash">
-              <div className="mx-auto max-w-6xl px-6 py-20 lg:py-28">
+            <div className="mx-auto max-w-6xl px-6 py-20 lg:py-28">
                 <div className="grid grid-cols-1 items-stretch gap-12 lg:grid-cols-12">
                   {/* Left Narrative Anchor */}
                   <div className="flex flex-col justify-center lg:col-span-7">
@@ -109,15 +115,19 @@ export function LandingPage() {
                       initial={{ opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.35, ease: EASE_OUT_EXPO }}
-                      className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-blue-800"
+                      className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600"
                     >
-                      <span className="font-bold">Individual Technical Competition</span>
+                      <span className="font-bold text-slate-900">Individual Technical Competition</span>
                       <span aria-hidden="true">·</span>
                       <span>Detect • Analyse • Create</span>
                       {eventInfo && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span className="font-bold text-slate-700">
+                          <span className="inline-flex items-center gap-2 font-bold text-slate-800">
+                            <span
+                              className={`h-2 w-2 rounded-full ${getStatusDotClass(eventInfo.status)}`}
+                              aria-hidden="true"
+                            />
                             {formatEventStatusLabel(eventInfo.status)}
                           </span>
                         </>
@@ -137,7 +147,7 @@ export function LandingPage() {
                       initial={{ opacity: 0, y: 14 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.45, delay: 0.12, ease: EASE_OUT_EXPO }}
-                      className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-700"
+                      className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-600"
                     >
                       A structured, three-level assessment testing your ability to discern synthetic
                       writing, dissect hybrid human-machine transcripts, and architect disciplined
@@ -148,7 +158,7 @@ export function LandingPage() {
                       initial={{ opacity: 0, y: 14 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.45, delay: 0.18, ease: EASE_OUT_EXPO }}
-                      className="mt-9 flex flex-wrap items-center gap-5"
+                      className="mt-9 flex flex-wrap items-center gap-4"
                     >
                       {participant ? (
                         <Link
@@ -157,7 +167,7 @@ export function LandingPage() {
                               ? '/participant/completed'
                               : '/participant/instructions'
                           }
-                          className="inline-flex items-center gap-2.5 rounded-lg bg-blue-700 px-7 py-3.5 text-base font-bold text-white transition-all hover:bg-blue-800 active:scale-[0.98]"
+                          className="btn-primary-clean inline-flex items-center gap-2.5 rounded-lg px-7 py-3.5 text-base font-bold text-white transition-all active:scale-[0.98]"
                         >
                           <span>
                             {participant.status === 'submitted'
@@ -169,7 +179,7 @@ export function LandingPage() {
                       ) : (
                         <Link
                           to="/participant/register"
-                          className="inline-flex items-center gap-2.5 rounded-lg bg-blue-700 px-7 py-3.5 text-base font-bold text-white transition-all hover:bg-blue-800 active:scale-[0.98]"
+                          className="btn-primary-clean inline-flex items-center gap-2.5 rounded-lg px-7 py-3.5 text-base font-bold text-white transition-all active:scale-[0.98]"
                         >
                           <span>Register for Competition</span>
                           <ArrowRight className="h-4 w-4" />
@@ -178,9 +188,9 @@ export function LandingPage() {
 
                       <Link
                         to="/participant/restore"
-                        className="inline-flex items-center gap-2 text-base font-bold text-blue-900 underline decoration-blue-300 underline-offset-4 transition-colors hover:text-blue-700 hover:decoration-blue-700"
+                        className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3.5 text-sm font-bold text-slate-800 transition-colors hover:bg-slate-50 hover:text-slate-950"
                       >
-                        <KeyRound className="h-4 w-4" />
+                        <KeyRound className="h-4 w-4 text-slate-500" />
                         <span>Restore Existing Session</span>
                       </Link>
                     </motion.div>
@@ -193,9 +203,11 @@ export function LandingPage() {
                     transition={{ duration: 0.5, delay: 0.14, ease: EASE_OUT_EXPO }}
                     className="lg:col-span-5"
                   >
-                    <div className="flex h-full flex-col justify-between rounded-xl border border-blue-200/90 bg-white p-7 shadow-sm">
+                    <div className="surface-card flex h-full flex-col justify-between rounded-xl p-7">
                       <div>
-                        <p className="text-sm font-bold text-blue-800">Competition Blueprint</p>
+                        <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                          Competition Blueprint
+                        </p>
                         <h2 className="mt-2 text-2xl font-bold text-slate-950">
                           Three Progressive Stages
                         </h2>
@@ -224,31 +236,30 @@ export function LandingPage() {
 
                       <div className="grid grid-cols-3 gap-4 pt-1">
                         <div>
-                          <p className="text-2xl font-bold tabular-nums text-blue-900">45</p>
+                          <p className="text-2xl font-bold tabular-nums text-slate-950">45</p>
                           <p className="text-xs text-slate-600">Total Minutes</p>
                         </div>
                         <div>
-                          <p className="text-2xl font-bold tabular-nums text-blue-900">70</p>
+                          <p className="text-2xl font-bold tabular-nums text-slate-950">70</p>
                           <p className="text-xs text-slate-600">Total Marks</p>
                         </div>
                         <div>
-                          <p className="text-2xl font-bold tabular-nums text-blue-900">19</p>
+                          <p className="text-2xl font-bold tabular-nums text-slate-950">19</p>
                           <p className="text-xs text-slate-600">Tasks & Cases</p>
                         </div>
                       </div>
                     </div>
                   </motion.div>
                 </div>
-              </div>
             </div>
           </section>
 
           {/* Four-Column Specification Strip */}
-          <section className="border-b border-slate-200 bg-slate-50/70">
+          <section className="border-b border-slate-200 bg-slate-50">
             <div className="mx-auto grid max-w-6xl grid-cols-1 divide-y divide-slate-200 px-6 sm:grid-cols-2 sm:divide-y-0 sm:divide-x lg:grid-cols-4">
               <div className="py-7 sm:pr-6">
-                <div className="flex items-center gap-2 text-blue-800">
-                  <Clock className="h-4 w-4 shrink-0" />
+                <div className="flex items-center gap-2 text-slate-900">
+                  <Clock className="h-4 w-4 shrink-0 text-slate-500" />
                   <span className="text-sm font-bold">Server-Controlled Timing</span>
                 </div>
                 <p className="mt-2 text-sm leading-relaxed text-slate-600">
@@ -257,8 +268,8 @@ export function LandingPage() {
                 </p>
               </div>
               <div className="py-7 sm:px-6">
-                <div className="flex items-center gap-2 text-blue-800">
-                  <KeyRound className="h-4 w-4 shrink-0" />
+                <div className="flex items-center gap-2 text-slate-900">
+                  <KeyRound className="h-4 w-4 shrink-0 text-slate-500" />
                   <span className="text-sm font-bold">Passwordless Session Key</span>
                 </div>
                 <p className="mt-2 text-sm leading-relaxed text-slate-600">
@@ -267,8 +278,8 @@ export function LandingPage() {
                 </p>
               </div>
               <div className="py-7 sm:px-6">
-                <div className="flex items-center gap-2 text-blue-800">
-                  <ShieldCheck className="h-4 w-4 shrink-0" />
+                <div className="flex items-center gap-2 text-slate-900">
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-slate-500" />
                   <span className="text-sm font-bold">Transparent Proctoring</span>
                 </div>
                 <p className="mt-2 text-sm leading-relaxed text-slate-600">
@@ -277,8 +288,8 @@ export function LandingPage() {
                 </p>
               </div>
               <div className="py-7 sm:pl-6">
-                <div className="flex items-center gap-2 text-blue-800">
-                  <Award className="h-4 w-4 shrink-0" />
+                <div className="flex items-center gap-2 text-slate-900">
+                  <Award className="h-4 w-4 shrink-0 text-slate-500" />
                   <span className="text-sm font-bold">Objective + Rubric Scoring</span>
                 </div>
                 <p className="mt-2 text-sm leading-relaxed text-slate-600">
@@ -293,7 +304,9 @@ export function LandingPage() {
           <section className="mx-auto max-w-6xl px-6 py-20">
             <FadeInSection>
               <div className="max-w-2xl">
-                <p className="text-sm font-bold text-blue-800">Competition Structure</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Competition Structure
+                </p>
                 <h2 className="mt-2 text-3xl font-bold text-slate-950">
                   Progressive Evaluation Across Three Disciplines
                 </h2>
@@ -307,9 +320,9 @@ export function LandingPage() {
             <StaggerContainer className="mt-12 space-y-6">
               {LEVEL_DETAILS.map((lvl) => (
                 <StaggerItem key={lvl.number}>
-                  <div className="grid grid-cols-1 gap-6 rounded-xl border border-slate-200 bg-white p-7 transition-all duration-200 hover:border-blue-300 hover:bg-blue-50/20 lg:grid-cols-12">
+                  <div className="surface-card grid grid-cols-1 gap-6 rounded-xl p-7 transition-colors duration-200 hover:border-slate-300 lg:grid-cols-12">
                     <div className="lg:col-span-4">
-                      <p className="text-sm font-bold tabular-nums text-blue-800">
+                      <p className="text-xs font-bold uppercase tracking-wider tabular-nums text-slate-500">
                         Stage {lvl.number}
                       </p>
                       <h3 className="mt-1.5 text-2xl font-bold text-slate-950">{lvl.name}</h3>
@@ -328,16 +341,18 @@ export function LandingPage() {
           </section>
 
           {/* Level 3 Challenge Spotlight */}
-          <section className="border-y border-slate-200 bg-blue-50/40 py-20">
+          <section className="border-y border-slate-200 bg-slate-50 py-20">
             <div className="mx-auto max-w-6xl px-6">
               <FadeInSection>
                 <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
                   <div className="lg:col-span-5">
-                    <p className="text-sm font-bold text-blue-800">Capstone Stage</p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                      Capstone Stage
+                    </p>
                     <h2 className="mt-2 text-3xl font-bold text-slate-950">
                       Inside Level 3: The Prompt Architect
                     </h2>
-                    <p className="mt-4 text-base leading-relaxed text-slate-700">
+                    <p className="mt-4 text-base leading-relaxed text-slate-600">
                       The final 25 minutes evaluate practical AI engineering craftsmanship across
                       three structured challenges, scored manually by competition judges against
                       published rubrics.
@@ -345,7 +360,7 @@ export function LandingPage() {
                     <div className="mt-8">
                       <Link
                         to="/participant/instructions"
-                        className="inline-flex items-center gap-2 text-sm font-bold text-blue-800 underline decoration-blue-300 underline-offset-4 hover:text-blue-950"
+                        className="inline-flex items-center gap-2 text-sm font-bold text-slate-900 underline decoration-slate-300 underline-offset-4 hover:decoration-slate-900"
                       >
                         <span>Review full competition rules</span>
                         <ArrowRight className="h-4 w-4" />
@@ -353,14 +368,14 @@ export function LandingPage() {
                     </div>
                   </div>
 
-                  <div className="divide-y divide-blue-200/70 rounded-xl border border-blue-200/80 bg-white lg:col-span-7">
+                  <div className="surface-card divide-y divide-slate-200 rounded-xl lg:col-span-7">
                     <div className="p-6">
                       <div className="flex items-center justify-between gap-4">
                         <h3 className="flex items-center gap-2 text-lg font-bold text-slate-950">
-                          <FileText className="h-4 w-4 text-blue-700" />
+                          <FileText className="h-4 w-4 text-slate-500" />
                           <span>Challenge 1 · Prompt Builder</span>
                         </h3>
-                        <span className="text-sm font-bold tabular-nums text-blue-800">
+                        <span className="text-sm font-bold tabular-nums text-slate-700">
                           10 Marks
                         </span>
                       </div>
@@ -373,10 +388,10 @@ export function LandingPage() {
                     <div className="p-6">
                       <div className="flex items-center justify-between gap-4">
                         <h3 className="flex items-center gap-2 text-lg font-bold text-slate-950">
-                          <Layers className="h-4 w-4 text-blue-700" />
+                          <Layers className="h-4 w-4 text-slate-500" />
                           <span>Challenge 2 · Agent Architect</span>
                         </h3>
-                        <span className="text-sm font-bold tabular-nums text-blue-800">
+                        <span className="text-sm font-bold tabular-nums text-slate-700">
                           10 Marks
                         </span>
                       </div>
@@ -390,10 +405,10 @@ export function LandingPage() {
                     <div className="p-6">
                       <div className="flex items-center justify-between gap-4">
                         <h3 className="flex items-center gap-2 text-lg font-bold text-slate-950">
-                          <CheckCircle2 className="h-4 w-4 text-blue-700" />
+                          <CheckCircle2 className="h-4 w-4 text-slate-500" />
                           <span>Challenge 3 · Prompt Optimiser</span>
                         </h3>
-                        <span className="text-sm font-bold tabular-nums text-blue-800">
+                        <span className="text-sm font-bold tabular-nums text-slate-700">
                           10 Marks
                         </span>
                       </div>
@@ -411,7 +426,7 @@ export function LandingPage() {
           {/* Bottom Call to Action */}
           <section className="mx-auto max-w-6xl px-6 py-20">
             <FadeInSection>
-              <div className="flex flex-col items-start justify-between gap-8 rounded-xl border border-slate-200 bg-white p-8 sm:p-10 md:flex-row md:items-center">
+              <div className="surface-card flex flex-col items-start justify-between gap-8 rounded-xl p-8 sm:p-10 md:flex-row md:items-center">
                 <div className="max-w-xl">
                   <h2 className="text-2xl font-bold text-slate-950 sm:text-3xl">
                     Ready to enter AI OR HUMAN?
@@ -424,7 +439,7 @@ export function LandingPage() {
                 <div className="flex shrink-0 flex-wrap items-center gap-4">
                   <Link
                     to="/participant/register"
-                    className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-6 py-3 text-base font-bold text-white transition-all hover:bg-blue-800 active:scale-[0.98]"
+                    className="btn-primary-clean inline-flex items-center gap-2 rounded-lg px-6 py-3 text-base font-bold text-white transition-all active:scale-[0.98]"
                   >
                     <span>Begin Registration</span>
                     <ArrowRight className="h-4 w-4" />

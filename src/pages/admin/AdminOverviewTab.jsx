@@ -98,10 +98,10 @@ export function AdminOverviewTab({ onNavigateTab }) {
         {kpis.map((item) => (
           <div
             key={item.label}
-            className="rounded-xl border border-slate-200 bg-white p-6"
+            className="surface-card rounded-xl p-6"
           >
-            <p className="text-xs font-bold text-slate-500">{item.label}</p>
-            <p className="mt-2 text-3xl font-bold tabular-nums text-blue-950">{item.value}</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{item.label}</p>
+            <p className="mt-2 text-3xl font-bold tabular-nums text-slate-950">{item.value}</p>
             <p className="mt-1.5 text-xs text-slate-600">{item.sub}</p>
           </div>
         ))}
@@ -122,13 +122,13 @@ export function AdminOverviewTab({ onNavigateTab }) {
                 <YAxis allowDecimals={false} tick={{ fill: '#334155', fontSize: 12 }} />
                 <Tooltip />
                 <Bar dataKey="submitted" name="Submitted" fill="#1D4ED8" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="inProgress" name="In Progress" fill="#93C5FD" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="inProgress" name="In Progress" fill="#CBD5E1" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-6">
+        <div className="surface-card rounded-xl p-6">
           <h2 className="text-lg font-bold text-slate-950">Proctoring Incidents by Type</h2>
           <p className="mt-1 text-xs text-slate-600">
             Total logged browser proctoring notices: <strong className="tabular-nums">{m.totalViolations ?? 0}</strong>
@@ -140,7 +140,7 @@ export function AdminOverviewTab({ onNavigateTab }) {
                 <XAxis dataKey="type" tick={{ fill: '#334155', fontSize: 11 }} />
                 <YAxis allowDecimals={false} tick={{ fill: '#334155', fontSize: 12 }} />
                 <Tooltip />
-                <Bar dataKey="count" name="Incidents" fill="#1E3A8A" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="count" name="Incidents" fill="#334155" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

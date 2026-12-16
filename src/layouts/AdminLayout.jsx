@@ -49,8 +49,8 @@ export function AdminLayout({ activeTab, onSelectTab, children }) {
             }}
             className={`flex w-full items-center gap-3 rounded-lg px-3.5 py-2.5 text-left text-sm transition-colors ${
               active
-                ? 'bg-blue-700 font-bold text-white'
-                : 'text-slate-700 hover:bg-blue-50/70 hover:text-blue-900'
+                ? 'btn-primary-clean font-bold text-white'
+                : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950'
             }`}
           >
             <Icon className="h-4 w-4 shrink-0" />
@@ -66,7 +66,7 @@ export function AdminLayout({ activeTab, onSelectTab, children }) {
       {/* Desktop Left Sidebar (256px) */}
       <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white lg:flex">
         <div className="border-b border-slate-200 px-6 py-5">
-          <Link to="/participant" className="text-lg font-bold tracking-tight text-blue-900">
+          <Link to="/participant" className="text-lg font-bold tracking-tight text-slate-950">
             AI OR HUMAN?
           </Link>
           <p className="mt-0.5 text-xs text-slate-500">Administrator Console</p>
@@ -95,9 +95,9 @@ export function AdminLayout({ activeTab, onSelectTab, children }) {
             onClick={() => setSidebarOpen(false)}
             className="fixed inset-0 bg-slate-900/45"
           />
-          <div className="relative z-10 flex w-64 flex-col bg-white shadow-xl">
+          <div className="relative z-10 flex w-64 flex-col border-r border-slate-200 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.12)]">
             <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-              <span className="text-base font-bold text-blue-900">AI OR HUMAN?</span>
+              <span className="text-base font-bold text-slate-950">AI OR HUMAN?</span>
               <button
                 type="button"
                 onClick={() => setSidebarOpen(false)}

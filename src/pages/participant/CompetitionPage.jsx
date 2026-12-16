@@ -1154,8 +1154,8 @@ export function CompetitionPage() {
 
       {/* Event Paused Blocking Overlay */}
       {eventStatus === 'paused' && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/65 p-6 backdrop-blur-sm">
-          <div className="max-w-md rounded-xl border border-slate-200 bg-white p-8 text-center shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-6">
+          <div className="max-w-md rounded-xl border border-slate-200 bg-white p-8 text-center shadow-[0_8px_24px_rgba(15,23,42,0.12)]">
             <PauseCircle className="mx-auto h-10 w-10 text-amber-700" />
             <h2 className="mt-3 text-2xl font-bold text-slate-950">Competition Paused</h2>
             <p className="mt-2 text-sm leading-relaxed text-slate-600">

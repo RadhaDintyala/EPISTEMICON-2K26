@@ -142,10 +142,24 @@ export function AdminCompetitionTab() {
 
       {/* Lifecycle Controls */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 bg-white p-6">
-          <p className="text-xs font-bold text-slate-500">Current Event State</p>
-          <p className="mt-1 text-2xl font-bold capitalize text-blue-950">
-            {(event?.status || 'not_started').replace('_', ' ')}
+        <div className="surface-card rounded-xl p-6">
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            Current Event State
+          </p>
+          <p className="mt-1.5 flex items-center gap-2.5 text-2xl font-bold capitalize text-slate-950">
+            <span
+              className={`h-2.5 w-2.5 rounded-full ${
+                event?.status === 'active'
+                  ? 'bg-emerald-600 shadow-[0_0_0_3px_rgba(5,150,105,0.16)]'
+                  : event?.status === 'paused'
+                    ? 'bg-amber-500 shadow-[0_0_0_3px_rgba(245,158,11,0.18)]'
+                    : event?.status === 'ended'
+                      ? 'bg-red-600 shadow-[0_0_0_3px_rgba(220,38,38,0.16)]'
+                      : 'bg-slate-400'
+              }`}
+              aria-hidden="true"
+            />
+            <span>{(event?.status || 'not_started').replace('_', ' ')}</span>
           </p>
           <p className="mt-2 text-sm text-slate-600">
             Pausing immediately freezes all active participant server timers and locks the exam
@@ -157,7 +171,7 @@ export function AdminCompetitionTab() {
               type="button"
               disabled={busy || event?.status === 'active'}
               onClick={() => handleAction('start')}
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-800 disabled:opacity-45"
+              className="btn-primary-clean inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold text-white disabled:opacity-45"
             >
               <Play className="h-4 w-4" />
               <span>Start Event</span>
@@ -167,9 +181,9 @@ export function AdminCompetitionTab() {
               type="button"
               disabled={busy || event?.status !== 'active'}
               onClick={() => handleAction('pause')}
-              className="inline-flex items-center gap-2 rounded-lg border border-amber-700 bg-white px-4 py-2.5 text-sm font-bold text-amber-800 hover:bg-amber-50 disabled:opacity-45"
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 hover:bg-slate-50 disabled:opacity-45"
             >
-              <Pause className="h-4 w-4" />
+              <Pause className="h-4 w-4 text-slate-500" />
               <span>Pause Event</span>
             </button>
 
@@ -177,9 +191,9 @@ export function AdminCompetitionTab() {
               type="button"
               disabled={busy || event?.status !== 'paused'}
               onClick={() => handleAction('resume')}
-              className="inline-flex items-center gap-2 rounded-lg border border-emerald-700 bg-white px-4 py-2.5 text-sm font-bold text-emerald-800 hover:bg-emerald-50 disabled:opacity-45"
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 hover:bg-slate-50 disabled:opacity-45"
             >
-              <RotateCcw className="h-4 w-4" />
+              <RotateCcw className="h-4 w-4 text-slate-500" />
               <span>Resume Event</span>
             </button>
 
@@ -187,7 +201,7 @@ export function AdminCompetitionTab() {
               type="button"
               disabled={busy || event?.status === 'ended'}
               onClick={() => handleAction('end')}
-              className="inline-flex items-center gap-2 rounded-lg border border-red-700 bg-white px-4 py-2.5 text-sm font-bold text-red-800 hover:bg-red-50 disabled:opacity-45"
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-red-700 hover:border-red-300 hover:bg-red-50 disabled:opacity-45"
             >
               <Square className="h-4 w-4" />
               <span>End Event</span>
@@ -211,7 +225,7 @@ export function AdminCompetitionTab() {
                 type="button"
                 disabled={busy}
                 onClick={handleToggleLeaderboard}
-                className="inline-flex items-center gap-2 rounded-lg border border-blue-700 bg-white px-4 py-2 text-sm font-bold text-blue-800 hover:bg-blue-50"
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-800 hover:bg-slate-50"
               >
                 {event?.leaderboardPublished ? (
                   <>

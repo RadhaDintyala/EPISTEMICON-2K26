@@ -18,12 +18,12 @@ export function Navbar() {
   const isActive = (path) => location.pathname === path;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-8 px-6 py-4">
         {/* Zone 1: Single-line Brand Wordmark */}
         <Link
           to="/participant"
-          className="whitespace-nowrap shrink-0 text-xl font-bold tracking-tight text-blue-900 transition-colors hover:text-blue-700"
+          className="whitespace-nowrap shrink-0 text-xl font-bold tracking-tight text-slate-950 transition-colors hover:text-slate-700"
         >
           AI OR HUMAN?
         </Link>
@@ -39,8 +39,8 @@ export function Navbar() {
               to={item.to}
               className={`whitespace-nowrap shrink-0 border-b-2 py-0.5 transition-colors ${
                 isActive(item.to)
-                  ? 'border-blue-700 font-bold text-blue-900'
-                  : 'border-transparent hover:border-blue-200 hover:text-blue-900'
+                  ? 'border-blue-700 font-bold text-slate-950'
+                  : 'border-transparent hover:border-slate-300 hover:text-slate-950'
               }`}
             >
               {item.label}
@@ -53,14 +53,14 @@ export function Navbar() {
           {participant ? (
             <Link
               to={participant.status === 'submitted' ? '/participant/completed' : '/participant/compete'}
-              className="whitespace-nowrap shrink-0 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-bold text-white transition-all hover:bg-blue-800 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+              className="btn-primary-clean whitespace-nowrap shrink-0 rounded-lg px-5 py-2.5 text-sm font-bold text-white transition-all active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
             >
               {participant.status === 'submitted' ? 'View Receipt' : 'Continue Competition'}
             </Link>
           ) : (
             <Link
               to="/participant/register"
-              className="whitespace-nowrap shrink-0 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-bold text-white transition-all hover:bg-blue-800 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+              className="btn-primary-clean whitespace-nowrap shrink-0 rounded-lg px-5 py-2.5 text-sm font-bold text-white transition-all active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
             >
               Register Now
             </Link>
@@ -88,7 +88,7 @@ export function Navbar() {
                 to={item.to}
                 onClick={() => setMobileOpen(false)}
                 className={`py-2 text-base ${
-                  isActive(item.to) ? 'font-bold text-blue-900' : 'text-slate-700'
+                  isActive(item.to) ? 'font-bold text-slate-950' : 'text-slate-700'
                 }`}
               >
                 {item.label}
@@ -98,7 +98,7 @@ export function Navbar() {
               <Link
                 to={participant ? '/participant/compete' : '/participant/register'}
                 onClick={() => setMobileOpen(false)}
-                className="block w-full rounded-lg bg-blue-700 px-4 py-2.5 text-center text-sm font-bold text-white"
+                className="btn-primary-clean block w-full rounded-lg px-4 py-2.5 text-center text-sm font-bold text-white"
               >
                 {participant ? 'Continue Competition' : 'Register Now'}
               </Link>
