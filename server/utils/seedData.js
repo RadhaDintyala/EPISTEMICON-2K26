@@ -2,63 +2,63 @@ import bcrypt from 'bcryptjs';
 import { store } from '../config/store.js';
 
 export const DEFAULT_QUESTIONS = [
-  // ===================== LEVEL 1: THE DETECTOR (10 Questions · 10 Marks · 8 Minutes) =====================
+  // ===================== LEVEL 1 =====================
   {
     questionId: 'L1-Q01',
     level: 1,
     order: 1,
-    title: 'Product Launch Caption',
+    title: 'Diligence',
     challengeType: 'detector',
     content:
-      'In today’s fast-paced digital landscape, our new ceramic travel mug seamlessly blends timeless elegance with cutting-edge thermal innovation, elevating every sip of your morning ritual.',
+      'She went through the numbers so carefully that she caught a mistake the auditors had missed for months.',
     options: ['AI', 'Human'],
-    correctAnswer: 'AI',
+    correctAnswer: 'Human',
     marks: 1,
   },
   {
     questionId: 'L1-Q02',
     level: 1,
     order: 2,
-    title: 'Field Maintenance Note',
+    title: 'Dialogue',
     challengeType: 'detector',
     content:
-      'Replaced the intake valve on pump 3 after lunch—the flange bolts were seized solid and took twenty minutes with penetrating oil. Still a faint hiss at 40 psi, will recheck Friday morning.',
+      'When everyone is conditioned to skim the surface and move on, holding a thoughtful, uninterrupted dialogue becomes a real challenge.',
     options: ['AI', 'Human'],
-    correctAnswer: 'Human',
+    correctAnswer: 'AI',
     marks: 1,
   },
   {
     questionId: 'L1-Q03',
     level: 1,
     order: 3,
-    title: 'Academic Summary Sentence',
+    title: 'Composure',
     challengeType: 'detector',
     content:
-      'Ultimately, fostering a culture of collaborative inquiry serves as a pivotal catalyst for unlocking sustainable educational outcomes across diverse learning environments.',
+      'Even amid mounting tensions, he maintained remarkable composure throughout the negotiations, refusing to be unsettled by his most outspoken critics.',
     options: ['AI', 'Human'],
-    correctAnswer: 'AI',
+    correctAnswer: 'Human',
     marks: 1,
   },
   {
     questionId: 'L1-Q04',
     level: 1,
     order: 4,
-    title: 'Bookshop Margin Review',
+    title: 'Neglect',
     challengeType: 'detector',
     content:
-      'Read the whole second half on the night train from Pune because I could not stand leaving the detective on that staircase. The ending is slightly rushed, honestly, yet I kept thinking about the baker’s brother for days.',
+      'Although the committee had extensively examined the proposal and considered its broader implications, one concern remained. It was never adequately addressed.',
     options: ['AI', 'Human'],
-    correctAnswer: 'Human',
+    correctAnswer: 'AI',
     marks: 1,
   },
   {
     questionId: 'L1-Q05',
     level: 1,
     order: 5,
-    title: 'Software Release Blurb',
+    title: 'Complexity',
     challengeType: 'detector',
     content:
-      'Whether you are a seasoned architect or an aspiring developer, this comprehensive update empowers you to streamline complex workflows and harness the full potential of modern cloud infrastructure.',
+      'Despite the apparent simplicity of the proposal, its implementation involved several interconnected challenges that required careful consideration. The implications were substantial.',
     options: ['AI', 'Human'],
     correctAnswer: 'AI',
     marks: 1,
@@ -67,64 +67,61 @@ export const DEFAULT_QUESTIONS = [
     questionId: 'L1-Q06',
     level: 1,
     order: 6,
-    title: 'Campus Event Announcement',
+    title: 'Flattery',
     challengeType: 'detector',
-    content:
-      'Heads up: the robotics lab demo moved from Seminar Hall B to the north courtyard because the projector bulb blew out during rehearsal. Bring water—it is surprisingly humid outside.',
+    content: 'your beauty outshines the season that poets love most.',
     options: ['AI', 'Human'],
-    correctAnswer: 'Human',
+    correctAnswer: 'AI',
     marks: 1,
   },
   {
     questionId: 'L1-Q07',
     level: 1,
     order: 7,
-    title: 'Culinary Blog Excerpt',
+    title: 'Greatness',
     challengeType: 'detector',
     content:
-      'Delving into the rich tapestry of coastal cuisine reveals a harmonious symphony of aromatic spices, vibrant textures, and time-honoured culinary traditions that tantalise the palate.',
+      'Some are born great, some achieve greatness, and some have greatness thrust upon ’em.',
     options: ['AI', 'Human'],
-    correctAnswer: 'AI',
+    correctAnswer: 'Human',
     marks: 1,
   },
   {
     questionId: 'L1-Q08',
     level: 1,
     order: 8,
-    title: 'Code Review Comment',
+    title: 'Redemption',
     challengeType: 'detector',
-    content:
-      'This retry loop hides a nasty edge case when the socket closes half-way through reading headers. Let us fail fast on EOF instead of burning three backoff cycles.',
+    content: 'Long is the way and hard, that out of Hell leads up to light.',
     options: ['AI', 'Human'],
-    correctAnswer: 'Human',
+    correctAnswer: 'AI',
     marks: 1,
   },
   {
     questionId: 'L1-Q09',
     level: 1,
     order: 9,
-    title: 'Executive Memo Opening',
+    title: 'Transience',
     challengeType: 'detector',
-    content:
-      'It is worth noting that navigating these multifaceted market dynamics requires not only agile strategic alignment, but also an unwavering commitment to operational excellence.',
+    content: 'Fame is no plant that grows on mortal soil.',
     options: ['AI', 'Human'],
-    correctAnswer: 'AI',
+    correctAnswer: 'Human',
     marks: 1,
   },
   {
     questionId: 'L1-Q10',
     level: 1,
     order: 10,
-    title: 'Museum Visitor Caption',
+    title: 'Perspective',
     challengeType: 'detector',
     content:
-      'Stood in front of the brass astrolabe for ten minutes trying to read the engraved degree marks through the glass glare; my nephew immediately asked if it had Bluetooth.',
+      'The real voyage of discovery consists not in seeking new landscapes, but in having new eyes.',
     options: ['AI', 'Human'],
     correctAnswer: 'Human',
     marks: 1,
   },
 
-  // ===================== LEVEL 2: THE ANALYST (6 Questions · 30 Marks · 12 Minutes) =====================
+  // ===================== LEVEL 2 =====================
   {
     questionId: 'L2-Q01',
     level: 2,
@@ -282,7 +279,7 @@ export const DEFAULT_QUESTIONS = [
     evidenceMarks: 2,
   },
 
-  // ===================== LEVEL 3: THE PROMPT ARCHITECT (3 Challenges · 30 Marks · 25 Minutes) =====================
+  // ===================== LEVEL 3 =====================
   {
     questionId: 'L3-C01',
     level: 3,
@@ -464,13 +461,55 @@ export async function seedInitialData() {
     });
   }
 
-  // 2. Seed default questions if none exist yet
+  // 2. Seed default questions if none exist yet, or replace prior unfinalised Level 1 defaults
+  const LEGACY_L1_TITLES = {
+    'L1-Q01': ['Product Launch Caption', 'Auditing'],
+    'L1-Q02': ['Field Maintenance Note', 'Analysis'],
+    'L1-Q03': ['Academic Summary Sentence'],
+    'L1-Q04': ['Bookshop Margin Review', 'Oversight'],
+    'L1-Q05': ['Software Release Blurb'],
+    'L1-Q06': ['Campus Event Announcement', 'Flattery'],
+    'L1-Q07': ['Culinary Blog Excerpt'],
+    'L1-Q08': ['Code Review Comment'],
+    'L1-Q09': ['Executive Memo Opening'],
+    'L1-Q10': ['Museum Visitor Caption'],
+  };
+
   const existingQuestions = await store.listQuestions();
   if (existingQuestions.length === 0) {
     for (const q of DEFAULT_QUESTIONS) {
       await store.createQuestion(q);
     }
     console.log(`[Seed] Loaded ${DEFAULT_QUESTIONS.length} default competition questions.`);
+  } else {
+    const byId = new Map(existingQuestions.map((q) => [q.questionId, q]));
+    let syncedL1Count = 0;
+    for (const q of DEFAULT_QUESTIONS.filter((item) => item.level === 1)) {
+      const existing = byId.get(q.questionId);
+      const priorTitles = LEGACY_L1_TITLES[q.questionId] || [];
+      const matchesPriorTitle = existing && priorTitles.includes(existing.title);
+      const needsExactContentSync =
+        existing &&
+        matchesPriorTitle &&
+        (existing.title !== q.title ||
+          existing.content !== q.content ||
+          existing.correctAnswer !== q.correctAnswer);
+
+      if (needsExactContentSync) {
+        await store.updateQuestion(q.questionId, {
+          title: q.title,
+          content: q.content,
+          options: q.options,
+          correctAnswer: q.correctAnswer,
+          marks: q.marks,
+          order: q.order,
+        });
+        syncedL1Count += 1;
+      }
+    }
+    if (syncedL1Count > 0) {
+      console.log(`[Seed] Updated ${syncedL1Count} Level 1 questions to latest defaults.`);
+    }
   }
 
   // 3. Optional env-configured Administrator account (never hardcoded!)
