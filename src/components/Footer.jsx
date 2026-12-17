@@ -8,7 +8,7 @@ export function Footer() {
         <div>
           <p className="text-lg font-bold text-slate-950">AI OR HUMAN?</p>
           <p className="mt-1 text-sm text-slate-600">
-            Detect • Analyse • Create — Individual Technical Competition · 45 Minutes · 70 Marks
+            Detect • Analyse • Create
           </p>
         </div>
 
@@ -19,15 +19,11 @@ export function Footer() {
           <Link to="/participant/register" className="hover:text-slate-950 transition-colors">
             Registration
           </Link>
-          <Link to="/participant/restore" className="hover:text-slate-950 transition-colors">
-            Restore Session
+          <Link to="https://aliet.ac.in/" className="hover:text-slate-950 transition-colors">
+            ALIET
           </Link>
-          <Link to="/participant/leaderboard" className="hover:text-slate-950 transition-colors">
-            Published Standings
-          </Link>
-          <Link to="/admin" className="hover:text-slate-950 transition-colors">
-            Administrator Portal
-          </Link>
+          
+          
         </nav>
       </div>
     </footer>

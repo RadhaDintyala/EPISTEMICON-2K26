@@ -117,7 +117,7 @@ export function LandingPage() {
                       transition={{ duration: 0.35, ease: EASE_OUT_EXPO }}
                       className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600"
                     >
-                      <span className="font-bold text-slate-900">Individual Technical Competition</span>
+                      
                       <span aria-hidden="true">·</span>
                       <span>Detect • Analyse • Create</span>
                       {eventInfo && (

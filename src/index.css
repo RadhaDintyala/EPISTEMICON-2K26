@@ -80,6 +80,11 @@
   box-shadow: 0 1px 2px oklch(0.2 0.02 255 / 0.04);
 }
 
+/* Prevent CSS transitions from fighting GSAP ScrollTrigger entrance tweens */
+[data-gsap-animating="true"] {
+  transition: none !important;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }

@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import { AuthProvider } from './context/AuthContext.jsx';
+import { ButtonScrollTriggerController } from './hooks/useButtonScrollTriggers.js';
 import { LandingPage } from './pages/participant/LandingPage.jsx';
 import { RegisterPage } from './pages/participant/RegisterPage.jsx';
 import { ConfirmationPage } from './pages/participant/ConfirmationPage.jsx';
@@ -18,6 +19,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <AuthProvider>
         <BrowserRouter>
+          <ButtonScrollTriggerController />
           <Routes>
             {/* Default entry points to Participant Event Portal */}
             <Route path="/" element={<Navigate to="/participant" replace />} />
