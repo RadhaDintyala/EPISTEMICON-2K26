@@ -140,7 +140,11 @@ export const store = {
 
   async updateAdmin(id, updates) {
     if (isMongoConnected()) {
-      const doc = await AdminModel.findByIdAndUpdate(id, { $set: updates }, { new: true });
+      const doc = await AdminModel.findByIdAndUpdate(
+        id,
+        { $set: updates },
+        { returnDocument: 'after' }
+      );
       return toPlain(doc);
     }
     const db = ensureLocalDbLoaded();
@@ -167,7 +171,7 @@ export const store = {
       const doc = await EventModel.findOneAndUpdate(
         { slug: 'ai-or-human' },
         { $set: data },
-        { new: true, upsert: true }
+        { returnDocument: 'after', upsert: true }
       );
       return toPlain(doc);
     }
@@ -307,7 +311,7 @@ export const store = {
       const doc = await ParticipantModel.findOneAndUpdate(
         { participantId },
         { $set: updates },
-        { new: true }
+        { returnDocument: 'after' }
       );
       return toPlain(doc);
     }
@@ -414,7 +418,7 @@ export const store = {
       const doc = await QuestionModel.findOneAndUpdate(
         { questionId },
         { $set: updates },
-        { new: true }
+        { returnDocument: 'after' }
       );
       return toPlain(doc);
     }
@@ -485,7 +489,7 @@ export const store = {
       const doc = await SubmissionModel.findOneAndUpdate(
         { participantId, level: numLevel },
         { $set: { ...data, participantId, level: numLevel } },
-        { new: true, upsert: true }
+        { returnDocument: 'after', upsert: true }
       );
       return toPlain(doc);
     }

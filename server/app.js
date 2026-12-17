@@ -30,6 +30,22 @@ export function createApiApp() {
     .map((s) => s.trim().replace(/^['"]|['"]$/g, '').replace(/\/+$/, ''))
     .filter(Boolean);
 
+  const originMatchers = configuredOrigins.map((pattern) => {
+    if (!pattern.includes('*')) {
+      return (origin) => origin === pattern;
+    }
+    const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[a-zA-Z0-9-]+');
+    const regex = new RegExp(`^${escaped}$`);
+    return (origin) => regex.test(origin);
+  });
+
+  // Also allow Vercel preview deployments for this project when the production Vercel origin is configured
+  if (configuredOrigins.includes('https://aiorhuman-lime.vercel.app')) {
+    const vercelPreviewRegex =
+      /^https:\/\/aiorhuman-[a-z0-9-]+-dintyalaradhakalyani-8673s-projects\.vercel\.app$/;
+    originMatchers.push((origin) => vercelPreviewRegex.test(origin));
+  }
+
   app.use(
     cors({
       origin(origin, callback) {
@@ -39,7 +55,7 @@ export function createApiApp() {
           return callback(null, true);
         }
         const normalizedOrigin = origin.replace(/\/+$/, '');
-        if (configuredOrigins.includes(normalizedOrigin)) {
+        if (originMatchers.some((matches) => matches(normalizedOrigin))) {
           return callback(null, true);
         }
         console.warn(`[CORS] Blocked origin "${origin}". Allowed: ${configuredOrigins.join(', ')}`);
