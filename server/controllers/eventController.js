@@ -1,4 +1,5 @@
 import { store } from '../config/store.js';
+import { validateEventTransition } from '../middleware/competitionGuard.js';
 
 export function buildLeaderboardRows(participants, submissions, violations) {
   const subsByParticipant = new Map();
@@ -127,14 +128,15 @@ export async function getPublicEventStatus(_req, res, next) {
 export async function controlEvent(req, res, next) {
   try {
     const { action } = req.body || {};
-    if (!['start', 'pause', 'resume', 'end', 'reset_to_not_started'].includes(action)) {
+    const event = (await store.getEvent()) || {};
+    const transition = validateEventTransition(event.status, action);
+    if (!transition.valid) {
       return res.status(400).json({
         success: false,
-        message: 'Invalid event control action.',
+        message: transition.message,
       });
     }
 
-    const event = (await store.getEvent()) || {};
     const now = new Date().toISOString();
     let updates = {};
 
@@ -146,24 +148,12 @@ export async function controlEvent(req, res, next) {
         endedAt: null,
       };
     } else if (action === 'pause') {
-      if (event.status !== 'active') {
-        return res.status(400).json({
-          success: false,
-          message: 'Only an active competition can be paused.',
-        });
-      }
       updates = {
         status: 'paused',
         pausedAt: now,
       };
       await store.updateAllActiveParticipantsPause('pause', now);
     } else if (action === 'resume') {
-      if (event.status !== 'paused') {
-        return res.status(400).json({
-          success: false,
-          message: 'Only a paused competition can be resumed.',
-        });
-      }
       const delta = event.pausedAt
         ? Math.max(0, new Date(now).getTime() - new Date(event.pausedAt).getTime())
         : 0;

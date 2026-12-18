@@ -11,7 +11,6 @@ export function Navbar() {
   const navLinks = [
     { to: '/participant', label: 'Overview' },
     { to: '/participant/instructions', label: 'Rules' },
-    { to: '/participant/restore', label: 'Restore Session' },
     { to: '/participant/leaderboard', label: 'Standings' },
   ];
 

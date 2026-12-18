@@ -64,7 +64,7 @@ export function RegisterPage() {
         mobile: form.mobile.trim(),
         college: form.college.trim(),
       });
-      setRegisteredSession(res.data.accessToken, res.data.participant);
+      setRegisteredSession(res.data.token, res.data.participant);
       navigate('/participant/confirmation', { replace: true });
     } catch (err) {
       setServerError(extractErrorMessage(err));
@@ -88,8 +88,8 @@ export function RegisterPage() {
               </h1>
               <p className="mt-4 text-base leading-relaxed text-slate-600">
                 Complete your participant details below. No account password is needed—upon
-                confirmation, the server issues your unique Participant ID and a cryptographically
-                secure session access key.
+                confirmation, the server issues your unique Participant ID so you can begin the
+                competition immediately.
               </p>
 
               <div className="mt-8 space-y-4 border-t border-slate-200 pt-6 text-sm text-slate-700">
@@ -103,22 +103,11 @@ export function RegisterPage() {
                 <div className="flex items-start gap-3">
                   <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-blue-700" />
                   <p>
-                    <strong className="text-slate-900">Hashed access security:</strong> Only a
-                    cryptographic hash of your session key is stored on the server. Save your key on
-                    the confirmation screen to restore your session if needed.
+                    <strong className="text-slate-900">Instant Participant ID:</strong> Your
+                    unique Participant ID is generated immediately upon confirmation for official
+                    evaluation and standings.
                   </p>
                 </div>
-              </div>
-
-              <div className="mt-8 border-t border-slate-200 pt-6 text-sm text-slate-600">
-                Already registered?{' '}
-                <Link
-                  to="/participant/restore"
-                  className="font-bold text-blue-800 underline decoration-blue-300 underline-offset-4 hover:text-blue-950"
-                >
-                  Restore your session here
-                </Link>
-                .
               </div>
             </div>
 

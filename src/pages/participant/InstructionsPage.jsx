@@ -203,8 +203,8 @@ export function InstructionsPage() {
                     enforced strictly by the server.
                   </li>
                   <li>
-                    <strong>Auto-Save Protection:</strong> Draft responses save automatically so
-                    accidental refreshes or session restoration preserve your progress.
+                    <strong>Auto-Save Protection:</strong> Draft responses save automatically to the
+                    competition server as you progress through each level.
                   </li>
                   <li>
                     <strong>Sequential Locking:</strong> Once a level is submitted, answers for that
@@ -254,18 +254,12 @@ export function InstructionsPage() {
               {!participant ? (
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <p className="text-sm text-slate-600">
-                    Register or restore your session to start the competition.
+                    Register your participant details to start the competition.
                   </p>
                   <div className="flex items-center gap-4">
                     <Link
-                      to="/participant/restore"
-                      className="text-sm font-bold text-blue-800 underline underline-offset-4"
-                    >
-                      Restore Session
-                    </Link>
-                    <Link
                       to="/participant/register"
-                      className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-800"
+                      className="btn-primary-clean inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-bold text-white"
                     >
                       <span>Register Now</span>
                       <ArrowRight className="h-4 w-4" />

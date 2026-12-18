@@ -7,7 +7,7 @@ import {
   CheckCircle2,
   ShieldAlert,
   ShieldCheck,
-  KeyRound,
+  UserCheck,
   FileText,
   Layers,
   Award,
@@ -185,14 +185,6 @@ export function LandingPage() {
                           <ArrowRight className="h-4 w-4" />
                         </Link>
                       )}
-
-                      <Link
-                        to="/participant/restore"
-                        className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3.5 text-sm font-bold text-slate-800 transition-colors hover:bg-slate-50 hover:text-slate-950"
-                      >
-                        <KeyRound className="h-4 w-4 text-slate-500" />
-                        <span>Restore Existing Session</span>
-                      </Link>
                     </motion.div>
                   </div>
 
@@ -269,12 +261,12 @@ export function LandingPage() {
               </div>
               <div className="py-7 sm:px-6">
                 <div className="flex items-center gap-2 text-slate-900">
-                  <KeyRound className="h-4 w-4 shrink-0 text-slate-500" />
-                  <span className="text-sm font-bold">Passwordless Session Key</span>
+                  <UserCheck className="h-4 w-4 shrink-0 text-slate-500" />
+                  <span className="text-sm font-bold">Instant Registration</span>
                 </div>
                 <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                  Register once without creating passwords. Receive a cryptographic key to restore
-                  progress securely.
+                  Register once without creating passwords. Receive a unique Participant ID
+                  immediately and begin the competition right away.
                 </p>
               </div>
               <div className="py-7 sm:px-6">
@@ -433,7 +425,7 @@ export function LandingPage() {
                   </h2>
                   <p className="mt-2 text-base text-slate-600">
                     Registration takes under one minute. No password required—your unique
-                    Participant ID and secure session key are generated immediately.
+                    Participant ID is generated immediately.
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-wrap items-center gap-4">

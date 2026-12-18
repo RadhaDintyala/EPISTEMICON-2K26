@@ -8,20 +8,6 @@ export function getJwtSecret() {
   return process.env.JWT_SECRET?.trim() || RUNTIME_FALLBACK_JWT_SECRET;
 }
 
-export function generateAccessToken() {
-  return crypto.randomBytes(32).toString('base64url');
-}
-
-export function hashAccessToken(rawToken) {
-  return crypto.createHash('sha256').update(String(rawToken)).digest('hex');
-}
-
-export function generateParticipantId() {
-  const year = new Date().getFullYear();
-  const suffix = crypto.randomBytes(3).toString('hex').toUpperCase();
-  return `AOH-${year}-${suffix}`;
-}
-
 export function signAdminToken(admin) {
   return jwt.sign(
     {
@@ -37,6 +23,36 @@ export function signAdminToken(admin) {
 
 export function verifyAdminToken(token) {
   return jwt.verify(token, getJwtSecret());
+}
+
+export function signParticipantToken(participant) {
+  return jwt.sign(
+    {
+      sub: String(participant.participantId),
+      role: 'participant',
+    },
+    getJwtSecret(),
+    { expiresIn: '12h' }
+  );
+}
+
+export function verifyParticipantToken(token) {
+  return jwt.verify(token, getJwtSecret());
+}
+
+/**
+ * Strictly casts an incoming value to a primitive string, rejecting objects/arrays
+ * to prevent MongoDB operator injection.
+ */
+export function strictString(value, maxLen = 5000) {
+  if (typeof value !== 'string') return '';
+  return value.trim().slice(0, maxLen);
+}
+
+export function generateParticipantId() {
+  const year = new Date().getFullYear();
+  const suffix = crypto.randomBytes(3).toString('hex').toUpperCase();
+  return `AOH-${year}-${suffix}`;
 }
 
 export function isNonEmptyString(value, maxLen = 5000) {
@@ -65,12 +81,13 @@ export function isValidMobile(mobile) {
 }
 
 /**
- * Prevents CSV formula injection (=, +, -, @, tab, CR) and properly escapes quotes/newlines.
+ * Prevents CSV formula injection (=, +, -, @, tab, CR, LF, including after leading spaces)
+ * and properly escapes quotes before writing any cell.
  */
 export function sanitizeCsvCell(value) {
   if (value === null || value === undefined) return '""';
-  let str = String(value);
-  if (/^[=+\-@\t\r]/.test(str)) {
+  let str = String(value).replace(/\r\n?/g, '\n');
+  if (/^\s*[=+\-@\t\r\n]/.test(str)) {
     str = `'${str}`;
   }
   str = str.replace(/"/g, '""');

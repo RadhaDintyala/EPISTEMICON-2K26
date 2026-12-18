@@ -1,6 +1,8 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import mongoSanitize from 'express-mongo-sanitize';
+import { rateLimit } from 'express-rate-limit';
 import eventRoutes from './routes/events.js';
 import participantRoutes from './routes/participants.js';
 import questionRoutes from './routes/questions.js';
@@ -70,7 +72,59 @@ export function createApiApp() {
     })
   );
 
-  app.use(express.json({ limit: '1mb' }));
+  app.use(express.json({ limit: '256kb' }));
+  app.use(express.urlencoded({ extended: false, limit: '64kb' }));
+
+  // Prevent NoSQL operator injection ($gt, $ne, etc.) and prototype pollution
+  app.use(
+    mongoSanitize({
+      replaceWith: '_',
+      onSanitize: ({ key }) => {
+        console.warn(`[Security] Sanitized disallowed NoSQL key "${key}".`);
+      },
+    })
+  );
+
+  const apiRateLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 300,
+    standardHeaders: true,
+    legacyHeaders: false,
+    skip: (req) => req.path === '/health',
+    message: {
+      success: false,
+      message: 'Too many requests from this IP. Please slow down and try again shortly.',
+    },
+  });
+
+  const authRateLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 30,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+      success: false,
+      message: 'Too many authentication or registration attempts. Please try again in a few minutes.',
+    },
+  });
+
+  const competitionWriteLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 180,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+      success: false,
+      message: 'Submission rate limit reached. Please wait a moment before retrying.',
+    },
+  });
+
+  app.use('/api', apiRateLimiter);
+  app.use('/api/admin/login', authRateLimiter);
+  app.use('/api/admin/bootstrap', authRateLimiter);
+  app.use('/api/participants/register', authRateLimiter);
+  app.use('/api/submissions', competitionWriteLimiter);
+  app.use('/api/violations', competitionWriteLimiter);
 
   app.get('/api/health', (_req, res) => {
     res.json({

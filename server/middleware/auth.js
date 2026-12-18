@@ -1,5 +1,5 @@
 import { store } from '../config/store.js';
-import { hashAccessToken, verifyAdminToken } from '../utils/security.js';
+import { verifyAdminToken, verifyParticipantToken } from '../utils/security.js';
 
 function extractBearerToken(req) {
   const header = req.headers.authorization;
@@ -78,12 +78,28 @@ export async function requireParticipant(req, res, next) {
       });
     }
 
-    const tokenHash = hashAccessToken(rawToken);
-    const participant = await store.findParticipantByTokenHash(tokenHash);
+    let payload;
+    try {
+      payload = verifyParticipantToken(rawToken);
+    } catch {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid or expired participant session. Please resume using your Email or Participant ID.',
+      });
+    }
+
+    if (!payload?.sub || payload.role !== 'participant') {
+      return res.status(403).json({
+        success: false,
+        message: 'Invalid participant session privileges.',
+      });
+    }
+
+    const participant = await store.findParticipantById(payload.sub);
     if (!participant) {
       return res.status(401).json({
         success: false,
-        message: 'Invalid participant session token. Please restore your session.',
+        message: 'Participant record not found. Please register or resume your session.',
       });
     }
 
@@ -95,14 +111,37 @@ export async function requireParticipant(req, res, next) {
 }
 
 export function errorHandler(err, _req, res, _next) {
-  console.error('[API Error]', err);
+  console.error('[API Error]', err?.message || err);
+
+  if (err?.type === 'entity.parse.failed' || (err instanceof SyntaxError && err?.status === 400)) {
+    return res.status(400).json({
+      success: false,
+      message: 'Invalid JSON payload.',
+    });
+  }
+
+  if (err?.type === 'entity.too.large' || err?.status === 413) {
+    return res.status(413).json({
+      success: false,
+      message: 'Request payload exceeds the maximum allowed size.',
+    });
+  }
+
+  if (err?.name === 'CastError' || err?.name === 'ValidationError') {
+    return res.status(400).json({
+      success: false,
+      message: 'Invalid request parameter or field format.',
+    });
+  }
+
   if (err?.code === 11000) {
     return res.status(409).json({
       success: false,
       message: err.message || 'A duplicate record already exists.',
     });
   }
-  const status = err?.statusCode || 500;
+
+  const status = err?.statusCode || err?.status || 500;
   return res.status(status).json({
     success: false,
     message: status < 500 ? err.message : 'An internal server error occurred. Please try again.',

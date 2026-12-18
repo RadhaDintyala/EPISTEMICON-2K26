@@ -1,7 +1,9 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
+import mongoose from 'mongoose';
 import { isMongoConnected } from './database.js';
+import { strictString } from '../utils/security.js';
 import { AdminModel } from '../models/Admin.js';
 import { ParticipantModel } from '../models/Participant.js';
 import { QuestionModel } from '../models/Question.js';
@@ -91,7 +93,8 @@ export const store = {
   },
 
   async findAdminByEmail(email) {
-    const norm = String(email).toLowerCase().trim();
+    const norm = strictString(email, 160).toLowerCase();
+    if (!norm) return null;
     if (isMongoConnected()) {
       const doc = await AdminModel.findOne({ email: norm });
       return toPlain(doc);
@@ -102,12 +105,15 @@ export const store = {
   },
 
   async findAdminById(id) {
+    const safeId = strictString(String(id || ''), 80);
+    if (!safeId) return null;
     if (isMongoConnected()) {
-      const doc = await AdminModel.findById(id);
+      if (!mongoose.Types.ObjectId.isValid(safeId)) return null;
+      const doc = await AdminModel.findById(safeId);
       return toPlain(doc);
     }
     const db = ensureLocalDbLoaded();
-    const found = db.admins.find((a) => String(a._id) === String(id));
+    const found = db.admins.find((a) => String(a._id) === safeId);
     return found ? structuredClone(found) : null;
   },
 
@@ -206,38 +212,44 @@ export const store = {
 
   // ---------------- PARTICIPANTS ----------------
   async findParticipantByEmailOrMobile(email, mobile) {
-    const normEmail = String(email).toLowerCase().trim();
-    const normMobile = String(mobile).trim();
+    const normEmail = strictString(email, 160).toLowerCase();
+    const normMobile = strictString(mobile, 24);
+    if (!normEmail && !normMobile) return null;
     if (isMongoConnected()) {
-      const doc = await ParticipantModel.findOne({
-        $or: [{ email: normEmail }, { mobile: normMobile }],
-      });
+      const orClauses = [];
+      if (normEmail) orClauses.push({ email: normEmail });
+      if (normMobile) orClauses.push({ mobile: normMobile });
+      const doc = await ParticipantModel.findOne({ $or: orClauses });
       return toPlain(doc);
     }
     const db = ensureLocalDbLoaded();
     const found = db.participants.find(
-      (p) => p.email === normEmail || p.mobile === normMobile
+      (p) => (normEmail && p.email === normEmail) || (normMobile && p.mobile === normMobile)
     );
     return found ? structuredClone(found) : null;
   },
 
-  async findParticipantByTokenHash(tokenHash) {
+  async findParticipantByEmail(email) {
+    const normEmail = strictString(email, 160).toLowerCase();
+    if (!normEmail) return null;
     if (isMongoConnected()) {
-      const doc = await ParticipantModel.findOne({ accessTokenHash: tokenHash });
+      const doc = await ParticipantModel.findOne({ email: normEmail });
       return toPlain(doc);
     }
     const db = ensureLocalDbLoaded();
-    const found = db.participants.find((p) => p.accessTokenHash === tokenHash);
+    const found = db.participants.find((p) => p.email === normEmail);
     return found ? structuredClone(found) : null;
   },
 
   async findParticipantById(participantId) {
+    const safeId = strictString(participantId, 60).toUpperCase();
+    if (!safeId) return null;
     if (isMongoConnected()) {
-      const doc = await ParticipantModel.findOne({ participantId });
+      const doc = await ParticipantModel.findOne({ participantId: safeId });
       return toPlain(doc);
     }
     const db = ensureLocalDbLoaded();
-    const found = db.participants.find((p) => p.participantId === participantId);
+    const found = db.participants.find((p) => String(p.participantId).toUpperCase() === safeId);
     return found ? structuredClone(found) : null;
   },
 
@@ -284,7 +296,6 @@ export const store = {
       email: normEmail,
       mobile: normMobile,
       college: data.college,
-      accessTokenHash: data.accessTokenHash,
       status: 'registered',
       currentLevel: 1,
       completedLevels: [],
@@ -307,16 +318,18 @@ export const store = {
   },
 
   async updateParticipant(participantId, updates) {
+    const safeId = strictString(participantId, 60).toUpperCase();
+    if (!safeId) return null;
     if (isMongoConnected()) {
       const doc = await ParticipantModel.findOneAndUpdate(
-        { participantId },
+        { participantId: safeId },
         { $set: updates },
         { returnDocument: 'after' }
       );
       return toPlain(doc);
     }
     const db = ensureLocalDbLoaded();
-    const idx = db.participants.findIndex((p) => p.participantId === participantId);
+    const idx = db.participants.findIndex((p) => String(p.participantId).toUpperCase() === safeId);
     if (idx === -1) return null;
     db.participants[idx] = {
       ...db.participants[idx],
@@ -369,12 +382,14 @@ export const store = {
   },
 
   async findQuestionById(questionId) {
+    const safeQId = strictString(questionId, 60);
+    if (!safeQId) return null;
     if (isMongoConnected()) {
-      const doc = await QuestionModel.findOne({ questionId });
+      const doc = await QuestionModel.findOne({ questionId: safeQId });
       return toPlain(doc);
     }
     const db = ensureLocalDbLoaded();
-    const found = db.questions.find((q) => q.questionId === questionId);
+    const found = db.questions.find((q) => q.questionId === safeQId);
     return found ? structuredClone(found) : null;
   },
 
@@ -414,16 +429,18 @@ export const store = {
   },
 
   async updateQuestion(questionId, updates) {
+    const safeQId = strictString(questionId, 60);
+    if (!safeQId) return null;
     if (isMongoConnected()) {
       const doc = await QuestionModel.findOneAndUpdate(
-        { questionId },
+        { questionId: safeQId },
         { $set: updates },
         { returnDocument: 'after' }
       );
       return toPlain(doc);
     }
     const db = ensureLocalDbLoaded();
-    const idx = db.questions.findIndex((q) => q.questionId === questionId);
+    const idx = db.questions.findIndex((q) => q.questionId === safeQId);
     if (idx === -1) return null;
     db.questions[idx] = {
       ...db.questions[idx],
@@ -435,12 +452,14 @@ export const store = {
   },
 
   async deleteQuestion(questionId) {
+    const safeQId = strictString(questionId, 60);
+    if (!safeQId) return null;
     if (isMongoConnected()) {
-      const doc = await QuestionModel.findOneAndDelete({ questionId });
+      const doc = await QuestionModel.findOneAndDelete({ questionId: safeQId });
       return toPlain(doc);
     }
     const db = ensureLocalDbLoaded();
-    const idx = db.questions.findIndex((q) => q.questionId === questionId);
+    const idx = db.questions.findIndex((q) => q.questionId === safeQId);
     if (idx === -1) return null;
     const [removed] = db.questions.splice(idx, 1);
     persistLocalDb();
@@ -449,34 +468,40 @@ export const store = {
 
   // ---------------- SUBMISSIONS ----------------
   async findSubmission(participantId, level) {
+    const safeId = strictString(participantId, 60).toUpperCase();
+    const numLevel = Number(level);
+    if (!safeId || ![1, 2, 3].includes(numLevel)) return null;
     if (isMongoConnected()) {
-      const doc = await SubmissionModel.findOne({ participantId, level: Number(level) });
+      const doc = await SubmissionModel.findOne({ participantId: safeId, level: numLevel });
       return toPlain(doc);
     }
     const db = ensureLocalDbLoaded();
     const found = db.submissions.find(
-      (s) => s.participantId === participantId && Number(s.level) === Number(level)
+      (s) => String(s.participantId).toUpperCase() === safeId && Number(s.level) === numLevel
     );
     return found ? structuredClone(found) : null;
   },
 
   async listSubmissions(filter = {}) {
+    const safeParticipantId = filter.participantId ? strictString(filter.participantId, 60).toUpperCase() : '';
+    const safeStatus = filter.status ? strictString(filter.status, 30) : '';
+    const safeEvalStatus = filter.evaluationStatus ? strictString(filter.evaluationStatus, 40) : '';
     if (isMongoConnected()) {
       const query = {};
-      if (filter.participantId) query.participantId = filter.participantId;
+      if (safeParticipantId) query.participantId = safeParticipantId;
       if (filter.level !== undefined) query.level = Number(filter.level);
-      if (filter.status) query.status = filter.status;
-      if (filter.evaluationStatus) query.evaluationStatus = filter.evaluationStatus;
+      if (safeStatus) query.status = safeStatus;
+      if (safeEvalStatus) query.evaluationStatus = safeEvalStatus;
       const docs = await SubmissionModel.find(query).sort({ submittedAt: -1, updatedAt: -1 });
       return docs.map(toPlain);
     }
     const db = ensureLocalDbLoaded();
     return db.submissions
       .filter((s) => {
-        if (filter.participantId && s.participantId !== filter.participantId) return false;
+        if (safeParticipantId && String(s.participantId).toUpperCase() !== safeParticipantId) return false;
         if (filter.level !== undefined && Number(s.level) !== Number(filter.level)) return false;
-        if (filter.status && s.status !== filter.status) return false;
-        if (filter.evaluationStatus && s.evaluationStatus !== filter.evaluationStatus) return false;
+        if (safeStatus && s.status !== safeStatus) return false;
+        if (safeEvalStatus && s.evaluationStatus !== safeEvalStatus) return false;
         return true;
       })
       .sort((a, b) => new Date(b.submittedAt || b.updatedAt) - new Date(a.submittedAt || a.updatedAt))
@@ -484,11 +509,12 @@ export const store = {
   },
 
   async upsertSubmission(participantId, level, data) {
+    const safeId = strictString(participantId, 60).toUpperCase();
     const numLevel = Number(level);
     if (isMongoConnected()) {
       const doc = await SubmissionModel.findOneAndUpdate(
-        { participantId, level: numLevel },
-        { $set: { ...data, participantId, level: numLevel } },
+        { participantId: safeId, level: numLevel },
+        { $set: { ...data, participantId: safeId, level: numLevel } },
         { returnDocument: 'after', upsert: true }
       );
       return toPlain(doc);
@@ -556,18 +582,20 @@ export const store = {
   },
 
   async listViolations(filter = {}) {
+    const safeParticipantId = filter.participantId ? strictString(filter.participantId, 60).toUpperCase() : '';
+    const safeType = filter.type ? strictString(filter.type, 40) : '';
     if (isMongoConnected()) {
       const query = {};
-      if (filter.participantId) query.participantId = filter.participantId;
-      if (filter.type) query.type = filter.type;
+      if (safeParticipantId) query.participantId = safeParticipantId;
+      if (safeType) query.type = safeType;
       const docs = await ViolationModel.find(query).sort({ timestamp: -1 });
       return docs.map(toPlain);
     }
     const db = ensureLocalDbLoaded();
     return db.violations
       .filter((v) => {
-        if (filter.participantId && v.participantId !== filter.participantId) return false;
-        if (filter.type && v.type !== filter.type) return false;
+        if (safeParticipantId && String(v.participantId).toUpperCase() !== safeParticipantId) return false;
+        if (safeType && v.type !== safeType) return false;
         return true;
       })
       .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))

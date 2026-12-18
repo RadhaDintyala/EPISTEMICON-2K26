@@ -311,7 +311,7 @@ export async function getParticipantDetailAdmin(req, res, next) {
       store.listQuestions(),
     ]);
 
-    const { accessTokenHash: _redacted, ...safeParticipant } = participant;
+    const { accessTokenHash: _legacyRedacted, ...safeParticipant } = participant;
 
     return res.json({
       success: true,
@@ -398,6 +398,7 @@ export async function exportCsvAdmin(req, res, next) {
       const headers = [
         'Participant ID',
         'Full Name',
+        'Email',
         'Level',
         'Submission Status',
         'Evaluation Status',
@@ -405,14 +406,38 @@ export async function exportCsvAdmin(req, res, next) {
         'Manual Score',
         'Total Score',
         'Max Score',
+        'Responses & Prompts',
         'Submitted At',
         'Late Flag',
       ];
+      const formatAnswersForCsv = (answers = []) =>
+        answers
+          .map((a) => {
+            const parts = [];
+            if (a.selectedOption) parts.push(`Option: ${a.selectedOption}`);
+            if (Array.isArray(a.selectedEvidence) && a.selectedEvidence.length > 0) {
+              parts.push(`Evidence: ${a.selectedEvidence.join('; ')}`);
+            }
+            if (a.promptText) parts.push(`Prompt: ${a.promptText}`);
+            if (a.identifiedWeaknesses) parts.push(`Weaknesses: ${a.identifiedWeaknesses}`);
+            if (a.optimisedPrompt) parts.push(`Optimised Prompt: ${a.optimisedPrompt}`);
+            if (a.agentDesign && typeof a.agentDesign === 'object') {
+              const fields = Object.entries(a.agentDesign)
+                .filter(([, v]) => Boolean(v))
+                .map(([k, v]) => `${k}=${v}`)
+                .join('; ');
+              if (fields) parts.push(`Agent Design: ${fields}`);
+            }
+            return `[${a.questionId}] ${parts.join(' | ')}`;
+          })
+          .join(' || ');
+
       const rows = submissions.map((s) => {
         const p = pMap.get(s.participantId);
         return [
           s.participantId,
           p?.fullName || '',
+          p?.email || '',
           s.level,
           s.status,
           s.evaluationStatus,
@@ -420,6 +445,7 @@ export async function exportCsvAdmin(req, res, next) {
           s.manualScore,
           s.totalScore,
           s.maxScore,
+          formatAnswersForCsv(s.answers || []),
           s.submittedAt || '',
           s.isLateSubmission ? 'Yes' : 'No',
         ];

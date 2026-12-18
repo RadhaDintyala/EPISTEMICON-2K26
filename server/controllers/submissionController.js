@@ -108,18 +108,7 @@ function autoEvaluateObjectiveLevel(questions, answers) {
 export async function saveDraftSubmission(req, res, next) {
   try {
     const participant = req.participant;
-    const level = Number(req.body?.level);
-    if (![1, 2, 3].includes(level)) {
-      return res.status(400).json({ success: false, message: 'Invalid level specified.' });
-    }
-
-    const event = await store.getEvent();
-    if (!event || event.status === 'ended') {
-      return res.status(403).json({
-        success: false,
-        message: 'Competition has ended; answers can no longer be modified.',
-      });
-    }
+    const { event, level, serverNow } = req.competitionContext;
 
     const existing = await store.findSubmission(participant.participantId, level);
     if (existing?.status === 'submitted') {
@@ -143,7 +132,7 @@ export async function saveDraftSubmission(req, res, next) {
       data: {
         level: saved.level,
         status: saved.status,
-        savedAt: saved.updatedAt,
+        savedAt: serverNow,
         timing: computeLevelTiming(event, participant, level),
       },
     });
@@ -155,18 +144,7 @@ export async function saveDraftSubmission(req, res, next) {
 export async function submitLevel(req, res, next) {
   try {
     const participant = req.participant;
-    const level = Number(req.body?.level);
-    if (![1, 2, 3].includes(level)) {
-      return res.status(400).json({ success: false, message: 'Invalid level specified.' });
-    }
-
-    const event = await store.getEvent();
-    if (!event || event.status === 'not_started') {
-      return res.status(403).json({
-        success: false,
-        message: 'Competition is not active.',
-      });
-    }
+    const { level, elapsedOverGrace, serverNow } = req.competitionContext;
 
     const existing = await store.findSubmission(participant.participantId, level);
     if (existing?.status === 'submitted') {
@@ -176,24 +154,13 @@ export async function submitLevel(req, res, next) {
       });
     }
 
-    const timing = computeLevelTiming(event, participant, level);
-    const isAutoSubmit = Boolean(req.body?.autoSubmitted);
-    // Allow small 15s network grace period on server timer expiration
-    const elapsedOverGrace = timing.elapsedSeconds > timing.durationSeconds + 15;
-    if (elapsedOverGrace && !isAutoSubmit) {
-      return res.status(403).json({
-        success: false,
-        message: 'The allotted time for this level has expired according to the server clock.',
-      });
-    }
-
     const rawAnswers = Array.isArray(req.body?.answers)
       ? req.body.answers
       : existing?.answers || [];
     const answers = rawAnswers.map(sanitizeAnswerItem).filter(Boolean);
 
     const questions = await store.listQuestions({ level, isActive: true });
-    const now = new Date().toISOString();
+    const now = serverNow;
 
     let submissionPayload;
     if (level === 1 || level === 2) {
@@ -287,9 +254,7 @@ export async function submitLevel(req, res, next) {
 export async function terminateSessionOnViolation(req, res, next) {
   try {
     const participant = req.participant;
-    const level = [1, 2, 3].includes(Number(req.body?.level))
-      ? Number(req.body.level)
-      : Number(participant.currentLevel) || 1;
+    const { level, serverNow: now } = req.competitionContext;
     const violationType = ALLOWED_VIOLATION_TYPES.includes(req.body?.violationType)
       ? req.body.violationType
       : 'fullscreen_exit';
@@ -301,7 +266,6 @@ export async function terminateSessionOnViolation(req, res, next) {
       req.body?.reason || 'Cheating detected: repeated fullscreen exit, tab switch, or window minimisation.',
       240
     );
-    const now = new Date().toISOString();
 
     await store.createViolation({
       participantId: participant.participantId,

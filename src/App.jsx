@@ -6,7 +6,6 @@ import { ButtonScrollTriggerController } from './hooks/useButtonScrollTriggers.j
 import { LandingPage } from './pages/participant/LandingPage.jsx';
 import { RegisterPage } from './pages/participant/RegisterPage.jsx';
 import { ConfirmationPage } from './pages/participant/ConfirmationPage.jsx';
-import { RestoreSessionPage } from './pages/participant/RestoreSessionPage.jsx';
 import { InstructionsPage } from './pages/participant/InstructionsPage.jsx';
 import { CompetitionPage } from './pages/participant/CompetitionPage.jsx';
 import { CompletedPage } from './pages/participant/CompletedPage.jsx';
@@ -28,7 +27,6 @@ export default function App() {
             <Route path="/participant" element={<LandingPage />} />
             <Route path="/participant/register" element={<RegisterPage />} />
             <Route path="/participant/confirmation" element={<ConfirmationPage />} />
-            <Route path="/participant/restore" element={<RestoreSessionPage />} />
             <Route path="/participant/instructions" element={<InstructionsPage />} />
             <Route path="/participant/compete" element={<CompetitionPage />} />
             <Route path="/participant/completed" element={<CompletedPage />} />

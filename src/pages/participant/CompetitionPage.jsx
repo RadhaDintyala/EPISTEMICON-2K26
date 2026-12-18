@@ -400,7 +400,7 @@ export function CompetitionPage() {
   }, [participantToken, activeLevel, levelCompletedInfo, loading, buildAnswersArray, handleFinalSubmit]);
 
   if (!participant || !participantToken) {
-    return <Navigate to="/participant/restore" replace />;
+    return <Navigate to="/participant/register" replace />;
   }
 
   const currentQuestion = questions[currentIndex] || null;

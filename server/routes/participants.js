@@ -2,16 +2,20 @@ import express from 'express';
 import {
   getCurrentParticipant,
   registerParticipant,
-  restoreParticipantSession,
   startLevel,
 } from '../controllers/participantController.js';
 import { requireParticipant } from '../middleware/auth.js';
+import { validateServerTimingAndLevelState } from '../middleware/competitionGuard.js';
 
 const router = express.Router();
 
 router.post('/register', registerParticipant);
-router.post('/restore', restoreParticipantSession);
 router.get('/me', requireParticipant, getCurrentParticipant);
-router.post('/start-level', requireParticipant, startLevel);
+router.post(
+  '/start-level',
+  requireParticipant,
+  validateServerTimingAndLevelState(),
+  startLevel
+);
 
 export default router;

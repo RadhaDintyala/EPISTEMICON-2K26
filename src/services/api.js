@@ -84,7 +84,6 @@ export const eventApi = {
 // ---------------- PARTICIPANT API ----------------
 export const participantApi = {
   register: (payload) => apiClient.post('/participants/register', payload).then((r) => r.data),
-  restore: (payload) => apiClient.post('/participants/restore', payload).then((r) => r.data),
   me: (token) =>
     apiClient
       .get('/participants/me', { headers: { Authorization: `Bearer ${token}` } })

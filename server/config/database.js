@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { ParticipantModel } from '../models/Participant.js';
 
 let mongoConnected = false;
 
@@ -28,6 +29,8 @@ export async function connectDatabase() {
       serverSelectionTimeoutMS: 8000,
     });
     mongoConnected = true;
+    // Drop legacy accessTokenHash unique index if present from earlier deployments
+    await ParticipantModel.collection.dropIndex('accessTokenHash_1').catch(() => {});
     console.log('[Database] Connected to MongoDB Atlas via Mongoose.');
     return true;
   } catch (err) {

@@ -7,31 +7,7 @@ import {
 
 export async function getLevelQuestionsForParticipant(req, res, next) {
   try {
-    const level = Number(req.params.level);
-    if (![1, 2, 3].includes(level)) {
-      return res.status(400).json({
-        success: false,
-        message: 'Invalid level requested.',
-      });
-    }
-
-    const event = await store.getEvent();
-    if (!event || event.status === 'not_started') {
-      return res.status(403).json({
-        success: false,
-        message: 'Questions become available once the competition begins.',
-      });
-    }
-
-    const participant = req.participant;
-    const completed = participant.completedLevels || [];
-    if (level > 1 && !completed.includes(level - 1)) {
-      return res.status(403).json({
-        success: false,
-        message: `Complete Level ${level - 1} to unlock Level ${level}.`,
-      });
-    }
-
+    const { level } = req.competitionContext;
     const questions = await store.listQuestions({ level, isActive: true });
     return res.json({
       success: true,

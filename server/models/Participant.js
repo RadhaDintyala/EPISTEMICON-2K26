@@ -17,7 +17,6 @@ const participantSchema = new mongoose.Schema(
     email: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
     mobile: { type: String, required: true, unique: true, trim: true, index: true },
     college: { type: String, required: true, trim: true, maxlength: 180 },
-    accessTokenHash: { type: String, required: true, unique: true, index: true },
     status: {
       type: String,
       enum: ['registered', 'in_progress', 'submitted'],

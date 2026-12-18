@@ -5,7 +5,6 @@ const AuthContext = createContext(null);
 
 /**
  * Holds authentication tokens exclusively in React memory (never localStorage or sessionStorage).
- * Participants receive a one-time secure session key & restore link to safely resume across refreshes.
  */
 export function AuthProvider({ children }) {
   const [participantToken, setParticipantToken] = useState(null);
@@ -22,20 +21,9 @@ export function AuthProvider({ children }) {
     setParticipant(participantData);
     setParticipantSubmissions([]);
     setFreshRegistration({
-      accessToken: token,
       participantId: participantData.participantId,
       fullName: participantData.fullName,
     });
-  }, []);
-
-  const restoreParticipantSession = useCallback(async (accessToken, participantId = '') => {
-    const res = await participantApi.restore({ accessToken, participantId });
-    setParticipantToken(accessToken.trim());
-    setParticipant(res.data.participant);
-    setParticipantSubmissions(res.data.submissions || []);
-    setEventState(res.data.event || null);
-    setFreshRegistration(null);
-    return res.data;
   }, []);
 
   const refreshParticipant = useCallback(async () => {
@@ -85,7 +73,6 @@ export function AuthProvider({ children }) {
         setEventState,
         freshRegistration,
         setRegisteredSession,
-        restoreParticipantSession,
         refreshParticipant,
         clearParticipantSession,
         adminToken,

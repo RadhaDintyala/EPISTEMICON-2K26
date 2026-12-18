@@ -2,14 +2,13 @@ import { store } from '../config/store.js';
 import { countParticipantExitViolations } from './violationController.js';
 import {
   computeLevelTiming,
-  generateAccessToken,
   generateParticipantId,
-  hashAccessToken,
   isNonEmptyString,
   isValidEmail,
   isValidMobile,
   normalizeMobile,
   sanitizeString,
+  signParticipantToken,
 } from '../utils/security.js';
 
 function publicParticipantView(p, event) {
@@ -73,16 +72,13 @@ export async function registerParticipant(req, res, next) {
     if (existing) {
       const reason =
         existing.email === normEmail
-          ? 'This email address is already registered. Use your secure session key to restore your session.'
-          : 'This mobile number is already registered. Use your secure session key to restore your session.';
+          ? 'This email address is already registered for the competition.'
+          : 'This mobile number is already registered for the competition.';
       return res.status(409).json({
         success: false,
         message: reason,
       });
     }
-
-    const accessToken = generateAccessToken();
-    const accessTokenHash = hashAccessToken(accessToken);
 
     let participantId = generateParticipantId();
     while (await store.findParticipantById(participantId)) {
@@ -95,80 +91,17 @@ export async function registerParticipant(req, res, next) {
       email: normEmail,
       mobile: normMobile,
       college: sanitizeString(college, 180),
-      accessTokenHash,
     });
 
+    const token = signParticipantToken(created);
     const event = await store.getEvent();
 
     return res.status(201).json({
       success: true,
-      message: 'Registration confirmed. Save your secure session key before proceeding.',
+      message: 'Registration confirmed. Proceed to the competition instructions.',
       data: {
         participant: publicParticipantView(created, event),
-        accessToken, // Returned once upon registration; only SHA-256 hash is stored server-side
-      },
-    });
-  } catch (err) {
-    next(err);
-  }
-}
-
-export async function restoreParticipantSession(req, res, next) {
-  try {
-    const { accessToken, participantId } = req.body || {};
-
-    if (!isNonEmptyString(accessToken, 200)) {
-      return res.status(400).json({
-        success: false,
-        message: 'A valid session access key is required to restore your session.',
-      });
-    }
-
-    const tokenHash = hashAccessToken(accessToken.trim());
-    const participant = await store.findParticipantByTokenHash(tokenHash);
-
-    if (!participant) {
-      return res.status(401).json({
-        success: false,
-        message: 'Invalid session access key. Please verify the key from your registration confirmation.',
-      });
-    }
-
-    if (
-      participantId &&
-      typeof participantId === 'string' &&
-      participantId.trim().length > 0 &&
-      participant.participantId.toUpperCase() !== participantId.trim().toUpperCase()
-    ) {
-      return res.status(401).json({
-        success: false,
-        message: 'Participant ID does not match the provided session access key.',
-      });
-    }
-
-    const event = await store.getEvent();
-    const [submissions, exitViolationCount] = await Promise.all([
-      store.listSubmissions({ participantId: participant.participantId }),
-      countParticipantExitViolations(participant.participantId),
-    ]);
-
-    return res.json({
-      success: true,
-      message: 'Session restored securely.',
-      data: {
-        participant: publicParticipantView({ ...participant, exitViolationCount }, event),
-        event: {
-          status: event?.status || 'not_started',
-          leaderboardPublished: Boolean(event?.leaderboardPublished),
-          levelDurations: event?.levelDurations,
-          serverTime: new Date().toISOString(),
-        },
-        submissions: submissions.map((s) => ({
-          level: s.level,
-          status: s.status,
-          answers: s.answers || [],
-          submittedAt: s.submittedAt,
-        })),
+        token,
       },
     });
   } catch (err) {
@@ -211,59 +144,7 @@ export async function getCurrentParticipant(req, res, next) {
 export async function startLevel(req, res, next) {
   try {
     const participant = req.participant;
-    if (participant.terminatedForViolation || participant.status === 'submitted') {
-      return res.status(403).json({
-        success: false,
-        message: participant.terminatedForViolation
-          ? 'Your session was terminated due to repeated proctoring rule violations.'
-          : 'Your competition session has already been submitted.',
-      });
-    }
-
-    const level = Number(req.body?.level);
-    if (![1, 2, 3].includes(level)) {
-      return res.status(400).json({
-        success: false,
-        message: 'Invalid level specified. Must be 1, 2, or 3.',
-      });
-    }
-
-    const event = await store.getEvent();
-    if (!event || event.status === 'not_started') {
-      return res.status(403).json({
-        success: false,
-        message: 'The competition has not been started by the administrator yet.',
-      });
-    }
-    if (event.status === 'paused') {
-      return res.status(403).json({
-        success: false,
-        message: 'The competition is currently paused by the administrator.',
-      });
-    }
-    if (event.status === 'ended') {
-      return res.status(403).json({
-        success: false,
-        message: 'The competition has ended and no longer accepts new attempts.',
-      });
-    }
-
-    const completed = participant.completedLevels || [];
-    if (completed.includes(level)) {
-      return res.status(409).json({
-        success: false,
-        message: `Level ${level} has already been submitted.`,
-      });
-    }
-
-    if (level > 1 && !completed.includes(level - 1)) {
-      return res.status(403).json({
-        success: false,
-        message: `Please complete and submit Level ${level - 1} before starting Level ${level}.`,
-      });
-    }
-
-    const now = new Date().toISOString();
+    const { event, level, serverNow: now } = req.competitionContext;
     const key = `level${level}`;
     const levelSessions = structuredClone(
       participant.levelSessions || {
