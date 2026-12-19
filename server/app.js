@@ -2,7 +2,8 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import mongoSanitize from 'express-mongo-sanitize';
-import { rateLimit } from 'express-rate-limit';
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
+import { verifyAdminToken, verifyParticipantToken } from './utils/security.js';
 import eventRoutes from './routes/events.js';
 import participantRoutes from './routes/participants.js';
 import questionRoutes from './routes/questions.js';
@@ -85,32 +86,72 @@ export function createApiApp() {
     })
   );
 
+  const getVerifiedIdentityKey = (req) => {
+    const authHeader = req.headers.authorization;
+    if (typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
+      const token = authHeader.slice(7).trim();
+      if (token) {
+        try {
+          const p = verifyParticipantToken(token);
+          if (p?.sub) return `participant:${p.sub}`;
+        } catch {
+          try {
+            const a = verifyAdminToken(token);
+            if (a?.sub) return `admin:${a.sub}`;
+          } catch {
+            // Fall back to IP key on invalid/expired token
+          }
+        }
+      }
+    }
+    return `ip:${ipKeyGenerator(req.ip)}`;
+  };
+
   const apiRateLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 300,
+    max: (req) => (getVerifiedIdentityKey(req).startsWith('ip:') ? 10000 : 600),
+    keyGenerator: getVerifiedIdentityKey,
     standardHeaders: true,
     legacyHeaders: false,
-    skip: (req) => req.path === '/health',
+    skip: (req) =>
+      req.path === '/health' || req.path === '/admin/login' || req.path === '/admin/bootstrap',
     message: {
       success: false,
-      message: 'Too many requests from this IP. Please slow down and try again shortly.',
+      message: 'Too many requests from this session. Please slow down and try again shortly.',
     },
   });
 
-  const authRateLimiter = rateLimit({
+  const adminAuthLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 30,
+    max: 25,
+    skipSuccessfulRequests: true,
+    keyGenerator: (req) => {
+      const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+      return `${ipKeyGenerator(req.ip)}:${email}`;
+    },
     standardHeaders: true,
     legacyHeaders: false,
     message: {
       success: false,
-      message: 'Too many authentication or registration attempts. Please try again in a few minutes.',
+      message: 'Too many failed administrator login attempts. Please wait a few minutes and try again.',
+    },
+  });
+
+  const registerRateLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 500,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+      success: false,
+      message: 'Registration rate limit reached for this network. Please retry in a moment.',
     },
   });
 
   const competitionWriteLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 180,
+    max: (req) => (getVerifiedIdentityKey(req).startsWith('ip:') ? 8000 : 400),
+    keyGenerator: getVerifiedIdentityKey,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -120,9 +161,9 @@ export function createApiApp() {
   });
 
   app.use('/api', apiRateLimiter);
-  app.use('/api/admin/login', authRateLimiter);
-  app.use('/api/admin/bootstrap', authRateLimiter);
-  app.use('/api/participants/register', authRateLimiter);
+  app.use('/api/admin/login', adminAuthLimiter);
+  app.use('/api/admin/bootstrap', adminAuthLimiter);
+  app.use('/api/participants/register', registerRateLimiter);
   app.use('/api/submissions', competitionWriteLimiter);
   app.use('/api/violations', competitionWriteLimiter);
 

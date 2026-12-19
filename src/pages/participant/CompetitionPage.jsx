@@ -394,7 +394,7 @@ export function CompetitionPage() {
       } catch {
         // Ignore transient poll errors
       }
-    }, 20000);
+    }, 20000 + Math.floor(Math.random() * 5000));
 
     return () => clearInterval(syncInterval);
   }, [participantToken, activeLevel, levelCompletedInfo, loading, buildAnswersArray, handleFinalSubmit]);

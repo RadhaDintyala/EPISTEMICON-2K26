@@ -59,7 +59,7 @@ function persistLocalDb() {
     if (!fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true });
     }
-    const tmp = `${DB_FILE}.tmp`;
+    const tmp = `${DB_FILE}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
     fs.writeFileSync(tmp, JSON.stringify(memoryDb, null, 2), 'utf8');
     fs.renameSync(tmp, DB_FILE);
   } catch (err) {

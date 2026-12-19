@@ -27,6 +27,9 @@ export async function connectDatabase() {
   try {
     await mongoose.connect(uri, {
       serverSelectionTimeoutMS: 8000,
+      socketTimeoutMS: 45000,
+      maxPoolSize: 100,
+      minPoolSize: 10,
     });
     mongoConnected = true;
     // Drop legacy accessTokenHash unique index if present from earlier deployments

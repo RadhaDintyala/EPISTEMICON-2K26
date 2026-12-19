@@ -31,6 +31,8 @@ async function startUnifiedServer() {
   const server = app.listen(PORT, '0.0.0.0', () => {
     console.log(`[AI OR HUMAN?] Full-stack server running at http://0.0.0.0:${PORT}`);
   });
+  server.keepAliveTimeout = 65000;
+  server.headersTimeout = 66000;
 
   server.on('error', (err: NodeJS.ErrnoException) => {
     if (err.code === 'EADDRINUSE') {

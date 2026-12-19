@@ -22,6 +22,8 @@ async function startStandaloneServer() {
   const server = app.listen(port, '0.0.0.0', () => {
     console.log(`[AI OR HUMAN? API] Listening on port ${port}`);
   });
+  server.keepAliveTimeout = 65000;
+  server.headersTimeout = 66000;
 
   server.on('error', (err) => {
     if (err.code === 'EADDRINUSE') {

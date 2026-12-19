@@ -34,7 +34,7 @@ export function InstructionsPage() {
         .catch(() => {});
     };
     load();
-    const interval = setInterval(load, 15000);
+    const interval = setInterval(load, 15000 + Math.floor(Math.random() * 4000));
     return () => {
       active = false;
       clearInterval(interval);
