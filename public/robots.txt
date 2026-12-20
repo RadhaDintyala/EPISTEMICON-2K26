@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /participant/register
+Disallow: /participant/confirmation
+Disallow: /participant/compete
+Disallow: /participant/completed
+Disallow: /api/
+
+Sitemap: https://aiorhuman-lime.vercel.app/sitemap.xml
