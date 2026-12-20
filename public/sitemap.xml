@@ -6,16 +6,5 @@
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
-  <url>
-    <loc>https://aiorhuman-lime.vercel.app/participant/instructions</loc>
-    <lastmod>2026-12-19T14:02:12+05:30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://aiorhuman-lime.vercel.app/participant/leaderboard</loc>
-    <lastmod>2026-12-14T21:34:55+05:30</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-  </url>
+ 
 </urlset>

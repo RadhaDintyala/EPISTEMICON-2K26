@@ -40,6 +40,7 @@ export function verifyParticipantToken(token) {
   return jwt.verify(token, getJwtSecret());
 }
 
+
 /**
  * Strictly casts an incoming value to a primitive string, rejecting objects/arrays
  * to prevent MongoDB operator injection.
